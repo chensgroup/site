@@ -10,17 +10,50 @@
     return `simulations/${file}`;
   }
 
+  function resolveThumbnail(item) {
+    const thumb = item.thumbnail || '';
+    if (!thumb) {
+      const file = item.file || '';
+      if (file.includes('SHM')) return 'shm.avif';
+      if (file.includes('右手定則')) return 'right_hand.avif';
+      if (file.includes('布魯斯特角')) return 'brewster.avif';
+      if (file.includes('擺')) return 'coupled_pendulum.avif';
+      if (file.includes('斜拋')) return 'projectile.avif';
+      return '';
+    }
+    if (thumb.startsWith('http://') || thumb.startsWith('https://') || thumb.startsWith('/') || thumb.startsWith('simulations/')) {
+      return thumb;
+    }
+    return `simulations/thumbnails/${thumb}`;
+  }
+
   function createSimCard(item) {
     const title = isEn ? (item.title_en || item.title_zh || item.title || '') : (item.title_zh || item.title_en || item.title || '');
     const url = resolveSimUrl(item);
+    const thumbUrl = resolveThumbnail(item);
 
     const btn = document.createElement('a');
     btn.className = 'course-button simulation-card';
     btn.href = 'javascript:void(0);';
 
+    const previewDiv = document.createElement('div');
+    previewDiv.className = 'simulation-preview';
+    if (thumbUrl) {
+      const img = document.createElement('img');
+      img.src = thumbUrl;
+      img.alt = title;
+      img.loading = 'lazy';
+      previewDiv.appendChild(img);
+    }
+
+    const titleDiv = document.createElement('div');
+    titleDiv.className = 'simulation-title';
     const strong = document.createElement('strong');
     strong.textContent = title;
-    btn.appendChild(strong);
+    titleDiv.appendChild(strong);
+
+    btn.appendChild(previewDiv);
+    btn.appendChild(titleDiv);
 
     function openModal() {
       if (url && window.SiteModal) {

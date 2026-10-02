@@ -42,7 +42,7 @@
     container.className = 'person-card dropdown-container';
     container.setAttribute('tabindex', '0');
 
-    const button = document.createElement('button');
+    const button = document.createElement('a');
     button.className = 'course-button';
     const strong = document.createElement('strong');
     strong.textContent = name;

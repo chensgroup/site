@@ -2,27 +2,31 @@
   {
     "title_zh": "簡諧運動",
     "title_en": "Simple Harmonic Motion",
-    "file": "SHM_lab_v3.html"
+    "file": "SHM_lab_v3.html",
+    "thumbnail": "shm.avif"
   },
   {
     "title_zh": "安培右手定則",
     "title_en": "Right-Hand Rule",
-    "file": "右手定則_定稿版.html"
+    "file": "右手定則_定稿版.html",
+    "thumbnail": "right_hand.avif"
   },
   {
     "title_zh": "布魯斯特角與偏振光",
     "title_en": "Brewster's Angle & Polarization",
-    "file": "布魯斯特角+偏振光 - I-HSIEN CHEN.html"
+    "file": "布魯斯特角+偏振光 - I-HSIEN CHEN.html",
+    "thumbnail": "brewster.avif"
   },
   {
     "title_zh": "耦合擺",
     "title_en": "Coupled Pendulum",
-    "file": "復合擺.html"
+    "file": "復合擺.html",
+    "thumbnail": "coupled_pendulum.avif"
   },
   {
     "title_zh": "斜拋運動砲台命中挑戰",
     "title_en": "Projectile Motion Challenge",
-    "file": "斜拋運動砲台命中挑戰_0622.html"
+    "file": "斜拋運動砲台命中挑戰_0622.html",
+    "thumbnail": "projectile.avif"
   }
 ]
-

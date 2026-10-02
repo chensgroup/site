@@ -54,7 +54,9 @@ site/
 │       └── image.avif                   # 個人大頭照
 ├── simulations/
 │   ├── simulations.json                 # 實驗模擬清單
-│   └── *.html                           # 互動實驗網頁
+│   ├── *.html                           # 互動實驗網頁
+│   └── thumbnails/
+│       └── *.avif                       # 實驗模擬預覽圖
 ├── courses/
 │   ├── courses.json                     # 課程資訊、單元影片與講義清單
 │   └── *.pdf                            # 課程講義檔案
@@ -138,12 +140,13 @@ site/
 
 ### 3. 實驗模擬 (Simulations)
 * **資料檔案**：[`simulations/simulations.json`](simulations/simulations.json)
-* **步驟**：將 HTML 模擬檔案放進 `simulations/`，並在 `simulations.json` 新增：
+* **步驟**：將 HTML 模擬檔案放進 `simulations/`、模擬預覽圖放進`simulations/thumbnails/`，並在 `simulations.json` 新增：
   ```json
   {
     "title_zh": "簡諧運動",
     "title_en": "Simple Harmonic Motion",
-    "file": "SHM_lab_v3.html"
+    "file": "SHM_lab_v3.html",
+    "thumbnail": "shm.png"
   }
   ```
 
