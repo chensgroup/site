@@ -1,6 +1,6 @@
 (() => {
   const isEn = document.documentElement.lang === 'en';
-  const lang = isEn ? 'en' : 'zh';
+  const langCode = isEn ? 'en' : 'zh';
 
   const label = isEn ? {
     degree: 'Degree: ',
@@ -171,18 +171,18 @@
 
             const memberObj = {
               folder,
-              name: getField(parsed, 'name', lang) || folder,
-              labTitle: getField(parsed, 'labTitle', lang),
-              jobTitle: getField(parsed, 'jobTitle', lang),
-              degree: getField(parsed, 'degree', lang),
-              office: getField(parsed, 'office', lang),
-              fields: getField(parsed, 'fields', lang),
-              expertise: getField(parsed, 'expertise', lang),
-              experience: getField(parsed, 'experience', lang),
-              phone: getField(parsed, 'phone', lang),
-              email: getField(parsed, 'email', lang),
-              website: getField(parsed, 'website', lang),
-              cv: getField(parsed, 'cv', lang),
+              name: getField(parsed, 'name', langCode) || folder,
+              labTitle: getField(parsed, 'labTitle', langCode),
+              jobTitle: getField(parsed, 'jobTitle', langCode),
+              degree: getField(parsed, 'degree', langCode),
+              office: getField(parsed, 'office', langCode),
+              fields: getField(parsed, 'fields', langCode),
+              expertise: getField(parsed, 'expertise', langCode),
+              experience: getField(parsed, 'experience', langCode),
+              phone: getField(parsed, 'phone', langCode),
+              email: getField(parsed, 'email', langCode),
+              website: getField(parsed, 'website', langCode),
+              cv: getField(parsed, 'cv', langCode),
               photo: photoPath
             };
             currentGrid.appendChild(createMemberCard(memberObj));
@@ -212,18 +212,18 @@
 
               const memberObj = {
                 folder,
-                name: getField(parsed, 'name', lang) || folder,
-                labTitle: getField(parsed, 'labTitle', lang),
-                jobTitle: getField(parsed, 'jobTitle', lang),
-                degree: getField(parsed, 'degree', lang),
-                office: getField(parsed, 'office', lang),
-                fields: getField(parsed, 'fields', lang),
-                expertise: getField(parsed, 'expertise', lang),
-                experience: getField(parsed, 'experience', lang),
-                phone: getField(parsed, 'phone', lang),
-                email: getField(parsed, 'email', lang),
-                website: getField(parsed, 'website', lang),
-                cv: getField(parsed, 'cv', lang),
+                name: getField(parsed, 'name', langCode) || folder,
+                labTitle: getField(parsed, 'labTitle', langCode),
+                jobTitle: getField(parsed, 'jobTitle', langCode),
+                degree: getField(parsed, 'degree', langCode),
+                office: getField(parsed, 'office', langCode),
+                fields: getField(parsed, 'fields', langCode),
+                expertise: getField(parsed, 'expertise', langCode),
+                experience: getField(parsed, 'experience', langCode),
+                phone: getField(parsed, 'phone', langCode),
+                email: getField(parsed, 'email', langCode),
+                website: getField(parsed, 'website', langCode),
+                cv: getField(parsed, 'cv', langCode),
                 photo: photoPath
               };
               alumniGrid.appendChild(createMemberCard(memberObj));

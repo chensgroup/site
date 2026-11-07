@@ -140,15 +140,27 @@ site/
 
 ### 3. 實驗模擬 (Simulations)
 * **資料檔案**：[`simulations/simulations.json`](simulations/simulations.json)
-* **步驟**：將 HTML 模擬檔案放進 `simulations/`、模擬預覽圖放進`simulations/thumbnails/`，並在 `simulations.json` 新增：
-  ```json
-  {
-    "title_zh": "簡諧運動",
-    "title_en": "Simple Harmonic Motion",
-    "file": "SHM_lab_v3.html",
-    "thumbnail": "shm.png"
-  }
-  ```
+* **步驟**：將 HTML 模擬檔案放進 `simulations/`（或是直接提供外部 `url` 連結）、模擬預覽圖（`.avif`）放進 `simulations/thumbnails/`，並在 `simulations.json` 新增：
+  * 本地 HTML 檔案範例：
+    ```json
+    {
+      "title_zh": "簡諧運動",
+      "title_en": "Simple Harmonic Motion",
+      "file": "SHM_lab_v3.html",
+      "thumbnail": "shm.avif"
+    }
+    ```
+  * 外部網址連結範例（可自訂 `author_zh` / `author_en`）：
+    ```json
+    {
+      "title_zh": "波形繪圖室",
+      "title_en": "Wave Plot Studio",
+      "author_zh": "呂紹瑜",
+      "author_en": "Shao-Yu Lyu",
+      "url": "https://wave-plot-studio.abcde30701889.chatgpt.site/",
+      "thumbnail": "wave_studio.avif"
+    }
+    ```
 
 ---
 

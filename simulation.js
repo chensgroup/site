@@ -29,6 +29,8 @@
 
   function createSimCard(item) {
     const title = isEn ? (item.title_en || item.title_zh || item.title || '') : (item.title_zh || item.title_en || item.title || '');
+    const author = isEn ? (item.author_en || item.author_zh || item.author || '') : (item.author_zh || item.author_en || item.author || '');
+    const authorSubtitle = author ? (isEn ? `Author: ${author}` : `作者：${author}`) : '';
     const url = resolveSimUrl(item);
     const thumbUrl = resolveThumbnail(item);
 
@@ -59,6 +61,7 @@
       if (url && window.SiteModal) {
         window.SiteModal.open({
           name: title,
+          title: authorSubtitle,
           isIframe: true,
           iframeUrl: url
         });
