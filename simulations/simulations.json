@@ -1,5 +1,21 @@
 [
   {
+    "title_zh": "實驗室大廳 (神祕妙妙工具屋)",
+    "title_en": "Physics Lab (Magic Tools)",
+    "author_zh": "呂紹瑜",
+    "author_en": "Shao-Yu Lyu",
+    "url": "https://sylyu-0434.github.io/magic-tools/lab.html",
+    "thumbnail": "magic_tools.avif"
+  },
+  {
+    "title_zh": "波形繪圖室",
+    "title_en": "Wave Plot Studio",
+    "author_zh": "羅昱傑",
+    "author_en": "Yu-Jie Luo",
+    "url": "https://wave-plot-studio.abcde30701889.chatgpt.site/",
+    "thumbnail": "wave_studio.avif"
+  },
+  {
     "title_zh": "簡諧運動",
     "title_en": "Simple Harmonic Motion",
     "file": "SHM_lab_v3.html",
