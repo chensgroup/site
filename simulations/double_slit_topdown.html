@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水波雙狹縫干涉：俯視水波槽 × 平行視角屏幕對照模擬器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background-color: #070d19;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    /* 自訂深色實驗室風格滑桿 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]:focus-visible {
+      outline: 2px solid #38bdf8;
+      outline-offset: 4px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+    input[type="range"].slider-emerald::-webkit-slider-thumb {
+      background: #34d399;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.65);
+    }
+    input[type="range"].slider-amber::-webkit-slider-thumb {
+      background: #fbbf24;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.65);
+    }
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+    }
+    canvas {
+      display: block;
+    }
+    /* 水平拖曳移動截線，垂直滑動仍可捲動頁面 */
+    #tankCanvas {
+      touch-action: pan-y;
+    }
+  </style>
+  <!-- 預先產生的 Tailwind 樣式（取代 cdn.tailwindcss.com 即時編譯）；新增 class 時需一併補上 -->
+  <style>/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x:;--tw-pan-y:;--tw-pinch-zoom:;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position:;--tw-gradient-via-position:;--tw-gradient-to-position:;--tw-ordinal:;--tw-slashed-zero:;--tw-numeric-figure:;--tw-numeric-spacing:;--tw-numeric-fraction:;--tw-ring-inset:;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur:;--tw-brightness:;--tw-contrast:;--tw-grayscale:;--tw-hue-rotate:;--tw-invert:;--tw-saturate:;--tw-sepia:;--tw-drop-shadow:;--tw-backdrop-blur:;--tw-backdrop-brightness:;--tw-backdrop-contrast:;--tw-backdrop-grayscale:;--tw-backdrop-hue-rotate:;--tw-backdrop-invert:;--tw-backdrop-opacity:;--tw-backdrop-saturate:;--tw-backdrop-sepia:;--tw-contain-size:;--tw-contain-layout:;--tw-contain-paint:;--tw-contain-style:}::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x:;--tw-pan-y:;--tw-pinch-zoom:;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position:;--tw-gradient-via-position:;--tw-gradient-to-position:;--tw-ordinal:;--tw-slashed-zero:;--tw-numeric-figure:;--tw-numeric-spacing:;--tw-numeric-fraction:;--tw-ring-inset:;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur:;--tw-brightness:;--tw-contrast:;--tw-grayscale:;--tw-hue-rotate:;--tw-invert:;--tw-saturate:;--tw-sepia:;--tw-drop-shadow:;--tw-backdrop-blur:;--tw-backdrop-brightness:;--tw-backdrop-contrast:;--tw-backdrop-grayscale:;--tw-backdrop-hue-rotate:;--tw-backdrop-invert:;--tw-backdrop-opacity:;--tw-backdrop-saturate:;--tw-backdrop-sepia:;--tw-contain-size:;--tw-contain-layout:;--tw-contain-paint:;--tw-contain-style:}*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.relative{position:relative}.order-1{order:1}.order-2{order:2}.col-span-12{grid-column:span 12 / span 12}.col-span-5{grid-column:span 5 / span 5}.col-span-7{grid-column:span 7 / span 7}.mx-auto{margin-left:auto;margin-right:auto}.ml-auto{margin-left:auto}.mr-1{margin-right:0.25rem}.mt-1{margin-top:0.25rem}.mt-2\.5{margin-top:0.625rem}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.h-0\.5{height:0.125rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-\[320px\]{height:320px}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-2\.5{width:0.625rem}.w-3{width:0.75rem}.w-4{width:1rem}.w-full{width:100%}.min-w-0{min-width:0px}.min-w-\[116px\]{min-width:116px}.min-w-\[96px\]{min-width:96px}.max-w-7xl{max-width:80rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-x-2{column-gap:0.5rem}.gap-x-4{column-gap:1rem}.gap-y-1{row-gap:0.25rem}.gap-y-2{row-gap:0.5rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.self-end{align-self:flex-end}.overflow-hidden{overflow:hidden}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-t{border-top-width:1px}.border-amber-500\/40{border-color:rgb(245 158 11 / 0.4)}.border-cyan-300\/70{border-color:rgb(103 232 249 / 0.7)}.border-cyan-400\/60{border-color:rgb(34 211 238 / 0.6)}.border-cyan-500\/40{border-color:rgb(6 182 212 / 0.4)}.border-emerald-500\/30{border-color:rgb(16 185 129 / 0.3)}.border-emerald-500\/40{border-color:rgb(16 185 129 / 0.4)}.border-slate-600{--tw-border-opacity:1;border-color:rgb(71 85 105 / var(--tw-border-opacity, 1))}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.border-slate-700\/80{border-color:rgb(51 65 85 / 0.8)}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.border-amber-500\/50{border-color:rgb(245 158 11 / 0.5)}.border-cyan-500\/50{border-color:rgb(6 182 212 / 0.5)}.border-rose-500\/40{border-color:rgb(244 63 94 / 0.4)}.bg-\[\#03060d\]{--tw-bg-opacity:1;background-color:rgb(3 6 13 / var(--tw-bg-opacity, 1))}.bg-\[\#040812\]{--tw-bg-opacity:1;background-color:rgb(4 8 18 / var(--tw-bg-opacity, 1))}.bg-\[\#050b16\]{--tw-bg-opacity:1;background-color:rgb(5 11 22 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-500\/15{background-color:rgb(245 158 11 / 0.15)}.bg-cyan-300{--tw-bg-opacity:1;background-color:rgb(103 232 249 / var(--tw-bg-opacity, 1))}.bg-cyan-400{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.bg-cyan-500{--tw-bg-opacity:1;background-color:rgb(6 182 212 / var(--tw-bg-opacity, 1))}.bg-cyan-500\/15{background-color:rgb(6 182 212 / 0.15)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-cyan-500\/30{background-color:rgb(6 182 212 / 0.3)}.bg-emerald-400{--tw-bg-opacity:1;background-color:rgb(52 211 153 / var(--tw-bg-opacity, 1))}.bg-emerald-500\/10{background-color:rgb(16 185 129 / 0.1)}.bg-emerald-500\/15{background-color:rgb(16 185 129 / 0.15)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-rose-400{--tw-bg-opacity:1;background-color:rgb(251 113 133 / var(--tw-bg-opacity, 1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/80{background-color:rgb(15 23 42 / 0.8)}.bg-slate-900\/95{background-color:rgb(15 23 42 / 0.95)}.bg-amber-500\/20{background-color:rgb(245 158 11 / 0.2)}.bg-rose-500\/20{background-color:rgb(244 63 94 / 0.2)}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pt-1{padding-top:0.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.tracking-tight{letter-spacing:-0.025em}.tracking-wide{letter-spacing:0.025em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-cyan-100{--tw-text-opacity:1;color:rgb(207 250 254 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-300\/90{color:rgb(110 231 183 / 0.9)}.text-slate-100{--tw-text-opacity:1;color:rgb(241 245 249 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-950{--tw-text-opacity:1;color:rgb(2 6 23 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-amber-400{accent-color:#fbbf24}.accent-rose-400{accent-color:#fb7185}.shadow-\[0_0_10px_\#22d3ee\]{--tw-shadow:0 0 10px #22d3ee;--tw-shadow-colored:0 0 10px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-\[0_0_20px_rgba\(34\2c 211\2c 238\2c 0\.28\)\]{--tw-shadow:0 0 20px rgba(34,211,238,0.28);--tw-shadow-colored:0 0 20px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-cyan-500\/20{--tw-shadow-color:rgb(6 182 212 / 0.2);--tw-shadow:var(--tw-shadow-colored)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.selection\:bg-cyan-500\/30 *::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-200 *::selection{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.selection\:bg-cyan-500\/30::selection{background-color:rgb(6 182 212 / 0.3)}.selection\:text-cyan-200::selection{--tw-text-opacity:1;color:rgb(165 243 252 / var(--tw-text-opacity, 1))}.hover\:bg-amber-500\/25:hover{background-color:rgb(245 158 11 / 0.25)}.hover\:bg-cyan-400:hover{--tw-bg-opacity:1;background-color:rgb(34 211 238 / var(--tw-bg-opacity, 1))}.hover\:bg-cyan-500\/25:hover{background-color:rgb(6 182 212 / 0.25)}.hover\:bg-emerald-500\/25:hover{background-color:rgb(16 185 129 / 0.25)}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800\/80:hover{background-color:rgb(30 41 59 / 0.8)}.hover\:text-slate-200:hover{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}@media (min-width: 640px){.sm\:h-\[400px\]{height:400px}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:flex-nowrap{flex-wrap:nowrap}.sm\:gap-x-3{column-gap:0.75rem}.sm\:p-4{padding:1rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:py-6{padding-top:1.5rem;padding-bottom:1.5rem}.sm\:text-2xl{font-size:1.5rem;line-height:2rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width: 768px){.md\:order-none{order:0}.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:col-span-7{grid-column:span 7 / span 7}}@media (min-width: 1024px){.lg\:col-span-5{grid-column:span 5 / span 5}.lg\:col-span-7{grid-column:span 7 / span 7}.lg\:h-\[450px\]{height:450px}.lg\:grid-cols-12{grid-template-columns:repeat(12, minmax(0, 1fr))}.lg\:grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.lg\:flex-row{flex-direction:row}.lg\:items-center{align-items:center}.lg\:justify-between{justify-content:space-between}}</style>
+</head>
+<body class="min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6 space-y-4">
+    <!-- 頂部標題與中英語言切換列（同一行，語言切換靠最右） -->
+    <header class="space-y-2.5">
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-cyan-400 shadow-[0_0_10px_#22d3ee]"></span>
+          <h1 id="uiTitle" class="text-lg sm:text-2xl font-bold tracking-tight text-slate-100">
+            水波雙狹縫干涉 <span class="text-cyan-400 font-medium text-base sm:text-xl">俯視水波槽 × 平行視角屏幕</span>
+          </h1>
+        </div>
+
+        <div class="inline-flex items-center rounded-xl bg-slate-900/95 border border-cyan-400/60 p-1 shadow-[0_0_20px_rgba(34,211,238,0.28)] shrink-0 ml-auto">
+          <button id="langEn" class="min-w-[116px] px-5 py-2 rounded-lg text-sm font-bold tracking-wide bg-cyan-500/30 text-cyan-100 border border-cyan-300/70 transition whitespace-nowrap">
+            English
+          </button>
+          <button id="langZh" class="min-w-[116px] px-5 py-2 rounded-lg text-sm font-bold tracking-wide text-slate-300 hover:text-white hover:bg-slate-800/80 transition whitespace-nowrap">
+            繁體中文
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <p id="uiSubtitle" class="text-xs sm:text-sm text-slate-400">
+          以惠更斯－菲涅耳子波疊加模擬真實水波繞射與干涉；左右畫布 <span class="text-slate-200 font-medium">Y 軸 1:1 嚴格對齊</span>，可直接拖曳水波槽內的綠色截線觀察近場與遠場變化。
+        </p>
+
+        <!-- 一鍵預設情境 -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <span id="uiPresetLabel" class="text-xs text-slate-400 mr-1">預設情境：</span>
+          <button id="presetStandard" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/15 text-cyan-300 border border-cyan-500/40 hover:bg-cyan-500/25 transition">
+            標準雙狹縫 (a &lt; λ)
+          </button>
+          <button id="presetNearField" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25 transition">
+            近場畸變 (L 很近)
+          </button>
+          <button id="presetWideSlit" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/25 transition">
+            寬狹縫繞射包絡 (a &gt; λ)
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 即時物理狀態讀數列 -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="glass-panel rounded-xl px-3.5 py-2.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="uiLabelALambda">狹縫繞射比 a / λ</span>
+          <span id="badgeDiffraction" class="px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-300">理想展開</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="readoutALambda" class="font-mono-num text-lg font-semibold text-slate-100">0.63</span>
+          <span id="uiHintALambda" class="text-[11px] text-slate-400">建議 &lesssim; 1.0</span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-xl px-3.5 py-2.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="uiLabelLD">觀測距離比 L / d</span>
+          <span id="badgeRegime" class="px-1.5 py-0.5 rounded text-[11px] font-medium bg-cyan-500/20 text-cyan-300">趨近遠場</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-2">
+          <span id="readoutLD" class="font-mono-num text-lg font-semibold text-slate-100">3.50</span>
+          <span id="uiHintLD" class="text-[11px] text-slate-400">遠場需 &ge; 3.0</span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-xl px-3.5 py-2.5 flex flex-col justify-between">
+        <div id="uiLabelDeltaY" class="text-xs text-slate-400">遠場理論間距 Δy = Lλ/d</div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="readoutDeltaY" class="font-mono-num text-lg font-semibold text-amber-300">5.60</span>
+          <span class="text-xs text-slate-400">cm</span>
+        </div>
+      </div>
+
+      <div class="glass-panel rounded-xl px-3.5 py-2.5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span id="uiLabelY1">實測第一亮紋 y₁</span>
+          <span id="readoutError" class="font-mono-num text-[11px] text-slate-400">誤差 +0.0%</span>
+        </div>
+        <div class="mt-1 flex items-baseline gap-1.5">
+          <span id="readoutY1" class="font-mono-num text-lg font-semibold text-emerald-300">5.82</span>
+          <span class="text-xs text-slate-400">cm</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 主視覺化區域：左右 1:1 垂直對齊雙視角 -->
+    <section class="glass-panel rounded-2xl p-3 sm:p-4">
+      <!-- 畫布標題列（手機版以 order 讓標題緊鄰各自的畫布） -->
+      <div class="grid grid-cols-12 gap-x-2 sm:gap-x-3 gap-y-2">
+        <div class="col-span-12 md:col-span-7 self-end flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="uiTankTitle" class="text-xs sm:text-sm font-semibold text-cyan-300">1. 俯視二維水波槽 (Top-Down Ripple Tank)</span>
+          </div>
+          <span id="uiDragHint" class="text-[11px] text-emerald-300/90 bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+            ↔ 可左右拖曳綠色觀測截線
+          </span>
+        </div>
+        <div class="col-span-7 md:col-span-3 order-1 md:order-none self-end flex items-center justify-between">
+          <span id="parallelTitle" class="text-xs sm:text-sm font-semibold text-emerald-300">2. 平行視角：一字線雷射</span>
+        </div>
+        <div class="col-span-5 md:col-span-2 order-1 md:order-none self-end flex items-center justify-between">
+          <span id="uiFringeTitle" class="text-xs sm:text-sm font-semibold text-amber-300">3. 類光學條紋</span>
+        </div>
+
+        <!-- 同步高度畫布容器（確保三個畫布 Y 軸 1:1 嚴格對齊） -->
+        <!-- 左側：俯視水波槽 -->
+        <div class="col-span-12 md:col-span-7 relative h-[320px] sm:h-[400px] lg:h-[450px] rounded-xl overflow-hidden border border-slate-700/80 bg-[#050b16]">
+          <canvas id="tankCanvas" class="w-full h-full"></canvas>
+        </div>
+
+        <!-- 右側 1：平行視角即時觀察（雷射截線 / 浮標排） -->
+        <div class="col-span-7 md:col-span-3 order-2 md:order-none relative h-[320px] sm:h-[400px] lg:h-[450px] rounded-xl overflow-hidden border border-slate-700/80 bg-[#040812]">
+          <canvas id="parallelCanvas" class="w-full h-full"></canvas>
+        </div>
+
+        <!-- 右側 2：類光學明暗條紋屏幕 -->
+        <div class="col-span-5 md:col-span-2 order-2 md:order-none relative h-[320px] sm:h-[400px] lg:h-[450px] rounded-xl overflow-hidden border border-slate-700/80 bg-[#03060d]">
+          <canvas id="fringeCanvas" class="w-full h-full"></canvas>
+        </div>
+      </div>
+
+      <!-- 圖例說明 -->
+      <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-cyan-300"></span><span id="uiLegendCrest">波峰（聚光亮紋）</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-900 border border-slate-600"></span><span id="uiLegendTrough">波谷（散光暗紋）</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-emerald-400"></span><span id="uiLegendLine">截線 x = L（雷射／浮標位置）</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-rose-400"></span><span id="uiLegendNode">節線（破壞性干涉靜止點）</span></span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-amber-400"></span><span id="uiLegendFarField">遠場近似 Δy = Lλ/d 刻度</span></span>
+        </div>
+        <span id="uiTankSize" class="font-mono-num text-slate-500">水槽尺度：32 × 24 cm</span>
+      </div>
+    </section>
+
+    <!-- 互動控制面板 -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- 四個主要物理參數滑桿 -->
+      <div class="lg:col-span-7 glass-panel rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- 波長 λ -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <label id="uiLabelLambda" for="sliderLambda" class="text-slate-300 font-medium">波長 λ</label>
+            <span class="font-mono-num text-cyan-300 font-semibold"><span id="valLambda">1.60</span> cm</span>
+          </div>
+          <input id="sliderLambda" type="range" min="1.0" max="3.0" step="0.05" value="1.6" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+            <span>1.0 cm</span><span>3.0 cm</span>
+          </div>
+        </div>
+
+        <!-- 雙縫中心距 d -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <label id="uiLabelD" for="sliderD" class="text-slate-300 font-medium">雙縫中心距 d</label>
+            <span class="font-mono-num text-cyan-300 font-semibold"><span id="valD">4.00</span> cm</span>
+          </div>
+          <input id="sliderD" type="range" min="2.0" max="8.0" step="0.1" value="4.0" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+            <span>2.0 cm</span><span>8.0 cm</span>
+          </div>
+        </div>
+
+        <!-- 單縫寬度 a -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <label id="uiLabelA" for="sliderA" class="text-slate-300 font-medium">單縫寬度 a</label>
+            <span class="font-mono-num text-amber-300 font-semibold"><span id="valA">1.00</span> cm</span>
+          </div>
+          <input id="sliderA" class="slider-amber" type="range" min="0.4" max="3.0" step="0.05" value="1.0" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+            <span>0.4 cm</span><span>3.0 cm</span>
+          </div>
+        </div>
+
+        <!-- 觀測距離 L -->
+        <div class="space-y-1.5">
+          <div class="flex justify-between items-center text-xs sm:text-sm">
+            <label id="uiLabelL" for="sliderL" class="text-slate-300 font-medium">觀測截線距離 L</label>
+            <span class="font-mono-num text-emerald-300 font-semibold"><span id="valL">14.0</span> cm</span>
+          </div>
+          <input id="sliderL" class="slider-emerald" type="range" min="4.0" max="24.0" step="0.2" value="14.0" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono-num">
+            <span id="uiLMin">4.0 cm (近場)</span><span id="uiLMax">24.0 cm (遠場)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 實驗模式與輔助開關 -->
+      <div class="lg:col-span-5 glass-panel rounded-2xl p-4 flex flex-col justify-between gap-3">
+        <!-- 播放、速度、頻閃 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnPlayPause" class="flex-1 min-w-[96px] px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition shadow-lg shadow-cyan-500/20">
+            ⏸ 暫停
+          </button>
+          <button id="btnSlowMo" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+            🐢 慢動作 (0.35×)
+          </button>
+          <button id="btnStrobe" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">
+            ⚡ 頻閃定格
+          </button>
+        </div>
+
+        <!-- 平行視角切換與條紋風格 -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-slate-900/80 p-1 rounded-xl border border-slate-700/70 flex">
+            <button id="modeLaser" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition">
+              一字雷射
+            </button>
+            <button id="modeBeads" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              浮標陣列
+            </button>
+          </div>
+
+          <div class="bg-slate-900/80 p-1 rounded-xl border border-slate-700/70 flex">
+            <button id="fringeCyan" class="flex-1 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition">
+              水波青光
+            </button>
+            <button id="fringeRed" class="flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition">
+              雷射紅光
+            </button>
+          </div>
+        </div>
+
+        <!-- 輔助線開關 -->
+        <div class="flex flex-wrap items-center gap-4 pt-1 border-t border-slate-800 text-xs text-slate-300">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="toggleNodal" type="checkbox" checked class="w-4 h-4 rounded accent-rose-400 bg-slate-800 border-slate-600" />
+            <span id="uiToggleNodal">顯示節線雙曲線</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input id="toggleFarField" type="checkbox" checked class="w-4 h-4 rounded accent-amber-400 bg-slate-800 border-slate-600" />
+            <span id="uiToggleFarField">顯示遠場 Δy 刻度</span>
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * 水波雙狹縫干涉：俯視水波槽 × 平行視角屏幕對照模擬器
+     * 物理模型：惠更斯－菲涅耳原理（每條狹縫內等距配置多個子點波源疊加）
+     * 效能優化：預先計算 2D 離屏網格與 1D 觀測截線之複數振幅（實部與虛部），
+     *          每幀僅需一次複數相位旋轉即可維持 60 FPS 流暢動畫。
+     */
+    (function () {
+      // === 水槽實體幾何常數 (單位: cm) ===
+      const TANK_W_CM = 32.0;   // 水槽總寬度
+      const TANK_H_CM = 24.0;   // 水槽總高度 (y 範圍: -12 ~ +12 cm)
+      const BARRIER_X_CM = 6.0; // 雙狹縫擋板 x 位置 (右側留 26 cm 供波傳播)
+      const DAMPING = 0.022;    // 水波黏滯阻尼係數 (1/cm)
+      const SUB_SOURCES = 11;   // 每條狹縫內的子波源數量（確保寬縫繞射包絡精準）
+
+      // === 離屏 2D 波場解析度（兼顧平滑度與即時重算速度） ===
+      const GRID_W = 240;
+      const GRID_H = 180;
+      const LINE_SAMPLES = 280; // 平行視角截線垂直取樣點數
+
+      // === 模擬狀態 ===
+      const state = {
+        lang: new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en',
+        lambda: 1.6,           // 波長 (cm)
+        d: 4.0,                // 雙縫中心距 (cm)
+        a: 1.0,                // 單縫寬度 (cm)
+        L: 14.0,               // 觀測截線距離 (cm)
+        isPlaying: true,
+        slowMo: false,
+        strobe: false,
+        parallelMode: 'laser', // 'laser' | 'beads'
+        fringeTheme: 'cyan',   // 'cyan' | 'red'
+        showNodal: true,
+        showFarField: true,
+        phase: 0,
+        isDraggingL: false
+      };
+
+      // === 多語系字典 (繁體中文 / English) ===
+      const I18N = {
+        zh: {
+          pageTitle: '水波雙狹縫干涉：俯視水波槽 × 平行視角屏幕對照模擬器',
+          titleHtml: '水波雙狹縫干涉 <span class="text-cyan-400 font-medium text-base sm:text-xl">俯視水波槽 × 平行視角屏幕</span>',
+          subtitleHtml: '以惠更斯－菲涅耳子波疊加模擬真實水波繞射與干涉；左右畫布 <span class="text-slate-200 font-medium">Y 軸 1:1 嚴格對齊</span>，可直接拖曳水波槽內的綠色截線觀察近場與遠場變化。',
+          presetLabel: '預設情境：',
+          presetStandard: '標準雙狹縫 (a < λ)',
+          presetNearField: '近場畸變 (L 很近)',
+          presetWideSlit: '寬狹縫繞射包絡 (a > λ)',
+          labelALambda: '狹縫繞射比 a / λ',
+          hintALambda: '建議 ≲ 1.0',
+          labelLD: '觀測距離比 L / d',
+          hintLD: '遠場需 ≥ 3.0',
+          labelDeltaY: '遠場理論間距 Δy = Lλ/d',
+          labelY1: '實測第一亮紋 y₁',
+          badgeIdeal: '理想展開',
+          badgeModerate: '中度包絡',
+          badgeStrong: '明顯繞射衰減',
+          badgeFar: '趨近遠場等距',
+          badgeMid: '過渡區',
+          badgeNear: '近場畸變明顯',
+          errPrefix: '與遠場差 ',
+          outOfView: '超出視窗',
+          tankTitle: '1. 俯視二維水波槽 (Top-Down Ripple Tank)',
+          dragHint: '↔ 可左右拖曳綠色觀測截線',
+          parallelLaser: '2. 平行視角：一字線雷射',
+          parallelBeads: '2. 平行視角：輕質浮標排',
+          fringeTitle: '3. 類光學條紋',
+          legendCrest: '波峰（聚光亮紋）',
+          legendTrough: '波谷（散光暗紋）',
+          legendLine: '截線 x = L（雷射／浮標位置）',
+          legendNode: '節線（破壞性干涉靜止點）',
+          legendFarField: '遠場近似 Δy = Lλ/d 刻度',
+          tankSize: '水槽尺度：32 × 24 cm',
+          labelLambda: '波長 λ',
+          labelD: '雙縫中心距 d',
+          labelA: '單縫寬度 a',
+          labelL: '觀測截線距離 L',
+          lMin: '4.0 cm (近場)',
+          lMax: '24.0 cm (遠場)',
+          btnPause: '⏸ 暫停',
+          btnPlay: '▶ 播放',
+          btnSlowMo: '🐢 慢動作 (0.35×)',
+          btnStrobe: '⚡ 頻閃定格',
+          modeLaser: '一字雷射',
+          modeBeads: '浮標陣列',
+          fringeCyan: '水波青光',
+          fringeRed: '雷射紅光',
+          toggleNodal: '顯示節線雙曲線',
+          toggleFarField: '顯示遠場 Δy 刻度'
+        },
+        en: {
+          pageTitle: 'Double-Slit Water Wave Interference: Ripple Tank × Parallel Screen Simulator',
+          titleHtml: 'Double-Slit Water Interference <span class="text-cyan-400 font-medium text-base sm:text-xl">Top-Down Tank × Parallel Screen</span>',
+          subtitleHtml: 'Simulated via Huygens–Fresnel wavelets for realistic diffraction and interference; canvases are <span class="text-slate-200 font-medium">strictly 1:1 Y-aligned</span>. Drag the green line to compare near- and far-field patterns.',
+          presetLabel: 'Presets:',
+          presetStandard: 'Standard Slits (a < λ)',
+          presetNearField: 'Near-Field (Small L)',
+          presetWideSlit: 'Wide-Slit Envelope (a > λ)',
+          labelALambda: 'Diffraction Ratio a / λ',
+          hintALambda: 'Ideal ≲ 1.0',
+          labelLD: 'Distance Ratio L / d',
+          hintLD: 'Far-field ≥ 3.0',
+          labelDeltaY: 'Far-Field Δy = Lλ/d',
+          labelY1: 'Measured 1st Peak y₁',
+          badgeIdeal: 'Ideal Spread',
+          badgeModerate: 'Moderate Envelope',
+          badgeStrong: 'Strong Diffraction',
+          badgeFar: 'Near Far-Field',
+          badgeMid: 'Transition',
+          badgeNear: 'Near-Field Distortion',
+          errPrefix: 'vs. Far-Field ',
+          outOfView: 'Out of View',
+          tankTitle: '1. Top-Down 2D Ripple Tank',
+          dragHint: '↔ Drag green line horizontally',
+          parallelLaser: '2. Parallel View: Line Laser',
+          parallelBeads: '2. Parallel View: Buoy Array',
+          fringeTitle: '3. Optical-Like Fringes',
+          legendCrest: 'Crest (Bright Caustic)',
+          legendTrough: 'Trough (Dark Band)',
+          legendLine: 'Screen x = L (Laser / Buoys)',
+          legendNode: 'Nodal Line (Zero Amplitude)',
+          legendFarField: 'Far-Field Δy = Lλ/d Ticks',
+          tankSize: 'Tank Scale: 32 × 24 cm',
+          labelLambda: 'Wavelength λ',
+          labelD: 'Slit Separation d',
+          labelA: 'Slit Width a',
+          labelL: 'Screen Distance L',
+          lMin: '4.0 cm (Near)',
+          lMax: '24.0 cm (Far)',
+          btnPause: '⏸ Pause',
+          btnPlay: '▶ Play',
+          btnSlowMo: '🐢 Slow Mo (0.35×)',
+          btnStrobe: '⚡ Strobe Freeze',
+          modeLaser: 'Line Laser',
+          modeBeads: 'Buoy Array',
+          fringeCyan: 'Aqua Wave',
+          fringeRed: 'Red Laser',
+          toggleNodal: 'Show Nodal Hyperbolas',
+          toggleFarField: 'Show Far-Field Δy Ticks'
+        }
+      };
+
+      // === DOM 元素 ===
+      const tankCanvas = document.getElementById('tankCanvas');
+      const parallelCanvas = document.getElementById('parallelCanvas');
+      const fringeCanvas = document.getElementById('fringeCanvas');
+      const tankCtx = tankCanvas.getContext('2d');
+      const parallelCtx = parallelCanvas.getContext('2d');
+      const fringeCtx = fringeCanvas.getContext('2d');
+
+      // 離屏畫布與 ImageData
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = GRID_W;
+      offCanvas.height = GRID_H;
+      const offCtx = offCanvas.getContext('2d');
+      const offImg = offCtx.createImageData(GRID_W, GRID_H);
+      const offPixels = new Uint32Array(offImg.data.buffer);
+
+      // 著色查找表：振幅 v ∈ [-1, 1] → RGBA，避免每幀逐像素重算色彩
+      const LUT_HALF = 1024;
+      const colorLUT = new Uint32Array(LUT_HALF * 2 + 1);
+      const lutBytes = new Uint8ClampedArray(colorLUT.buffer);
+      for (let i = 0; i <= LUT_HALF * 2; i++) {
+        const v = i / LUT_HALF - 1;
+        const p = i * 4;
+        if (v >= 0) {
+          // 波峰：深海藍 -> 青白聚光
+          lutBytes[p] = Math.round(10 + 180 * v * v);
+          lutBytes[p + 1] = Math.round(35 + 215 * v);
+          lutBytes[p + 2] = Math.round(68 + 187 * v);
+        } else {
+          // 波谷：暗藍黑
+          lutBytes[p] = Math.round(10 * (1 + v * 0.7));
+          lutBytes[p + 1] = Math.round(35 * (1 + v * 0.78));
+          lutBytes[p + 2] = Math.round(68 * (1 + v * 0.72));
+        }
+        lutBytes[p + 3] = 255;
+      }
+
+      // 預計算之 2D 複數波場陣列
+      const fieldRe = new Float32Array(GRID_W * GRID_H);
+      const fieldIm = new Float32Array(GRID_W * GRID_H);
+
+      // 預計算之 1D 觀測截線陣列 (y 由上至下對應 -H/2 至 +H/2)
+      const lineRe = new Float32Array(LINE_SAMPLES);
+      const lineIm = new Float32Array(LINE_SAMPLES);
+      const lineEnv = new Float32Array(LINE_SAMPLES);
+      let lineMaxEnv = 1.0;
+      let measuredY1 = null;
+
+      // 控制項 DOM
+      const sliderLambda = document.getElementById('sliderLambda');
+      const sliderD = document.getElementById('sliderD');
+      const sliderA = document.getElementById('sliderA');
+      const sliderL = document.getElementById('sliderL');
+      const valLambda = document.getElementById('valLambda');
+      const valD = document.getElementById('valD');
+      const valA = document.getElementById('valA');
+      const valL = document.getElementById('valL');
+
+      const readoutALambda = document.getElementById('readoutALambda');
+      const readoutLD = document.getElementById('readoutLD');
+      const readoutDeltaY = document.getElementById('readoutDeltaY');
+      const readoutY1 = document.getElementById('readoutY1');
+      const readoutError = document.getElementById('readoutError');
+      const badgeDiffraction = document.getElementById('badgeDiffraction');
+      const badgeRegime = document.getElementById('badgeRegime');
+      const parallelTitle = document.getElementById('parallelTitle');
+
+      /**
+       * 取得目前兩道狹縫內所有子波源的 y 座標陣列 (cm)
+       */
+      function getSubSourcesY() {
+        const effA = Math.min(state.a, state.d - 0.25); // 避免兩縫重疊
+        const sources = [];
+        const centers = [-state.d / 2, state.d / 2];
+        for (let c = 0; c < 2; c++) {
+          const yc = centers[c];
+          for (let j = 0; j < SUB_SOURCES; j++) {
+            const frac = SUB_SOURCES === 1 ? 0 : (j / (SUB_SOURCES - 1)) - 0.5;
+            sources.push(yc + frac * effA);
+          }
+        }
+        return sources;
+      }
+
+      /**
+       * 預先計算整個 2D 水波槽的複數振幅場 (Re, Im)
+       * 僅在 λ、d、a 改變時呼叫，大幅提升 60 FPS 效能
+       */
+      function precompute2DField() {
+        const k = (2 * Math.PI) / state.lambda;
+        const sourcesY = getSubSourcesY();
+        const numSrc = sourcesY.length;
+        // 歸一化係數，確保不同縫寬下的視覺對比度清晰
+        const norm = 2.6 / numSrc;
+
+        for (let py = 0; py < GRID_H; py++) {
+          const y = ((py + 0.5) / GRID_H - 0.5) * TANK_H_CM;
+          const rowOffset = py * GRID_W;
+
+          for (let px = 0; px < GRID_W; px++) {
+            const x = ((px + 0.5) / GRID_W) * TANK_W_CM;
+            const idx = rowOffset + px;
+
+            if (x < BARRIER_X_CM) {
+              // 擋板左側：均勻向右傳播的平面直線波
+              const phaseX = k * (x - BARRIER_X_CM);
+              fieldRe[idx] = 0.72 * Math.cos(phaseX);
+              fieldIm[idx] = 0.72 * Math.sin(phaseX);
+            } else {
+              // 擋板右側：惠更斯子波源疊加
+              const dx = x - BARRIER_X_CM;
+              const dx2 = dx * dx;
+              let sumRe = 0;
+              let sumIm = 0;
+
+              for (let s = 0; s < numSrc; s++) {
+                const dy = y - sourcesY[s];
+                const r = Math.sqrt(dx2 + dy * dy + 0.08);
+                // 二維圓柱波 1/sqrt(r) 幾何衰減 + 黏滯阻尼
+                const amp = Math.exp(-DAMPING * r) / Math.sqrt(r);
+                const kr = k * r;
+                sumRe += amp * Math.cos(kr);
+                sumIm += amp * Math.sin(kr);
+              }
+
+              fieldRe[idx] = sumRe * norm;
+              fieldIm[idx] = sumIm * norm;
+            }
+          }
+        }
+      }
+
+      /**
+       * 預先計算觀測截線 x = BARRIER_X_CM + L 處的高解析度 1D 複數振幅、包絡線與第一亮紋位置
+       */
+      function precomputeLineProfile() {
+        const k = (2 * Math.PI) / state.lambda;
+        const sourcesY = getSubSourcesY();
+        const numSrc = sourcesY.length;
+        const dx = state.L;
+        const dx2 = dx * dx;
+
+        let maxE = 0.0001;
+        for (let i = 0; i < LINE_SAMPLES; i++) {
+          const y = ((i + 0.5) / LINE_SAMPLES - 0.5) * TANK_H_CM;
+          let sumRe = 0;
+          let sumIm = 0;
+
+          for (let s = 0; s < numSrc; s++) {
+            const dy = y - sourcesY[s];
+            const r = Math.sqrt(dx2 + dy * dy + 0.08);
+            const amp = Math.exp(-DAMPING * r) / Math.sqrt(r);
+            const kr = k * r;
+            sumRe += amp * Math.cos(kr);
+            sumIm += amp * Math.sin(kr);
+          }
+
+          lineRe[i] = sumRe / numSrc;
+          lineIm[i] = sumIm / numSrc;
+          const env = Math.hypot(lineRe[i], lineIm[i]);
+          lineEnv[i] = env;
+          if (env > maxE) maxE = env;
+        }
+        lineMaxEnv = maxE;
+
+        // 搜尋實測第一亮紋位置 y1 (cm)：從中心 y=0 往下（正 y）尋找第一個谷值後的第一個峰值
+        const midIdx = Math.floor(LINE_SAMPLES / 2);
+        let foundMin = false;
+        measuredY1 = null;
+        for (let i = midIdx + 2; i < LINE_SAMPLES - 2; i++) {
+          const prev = lineEnv[i - 1];
+          const curr = lineEnv[i];
+          const next = lineEnv[i + 1];
+          if (!foundMin) {
+            if (curr <= prev && curr <= next && curr < lineEnv[midIdx] * 0.75) {
+              foundMin = true;
+            }
+          } else {
+            if (curr >= prev && curr >= next && curr > lineMaxEnv * 0.08) {
+              measuredY1 = ((i + 0.5) / LINE_SAMPLES - 0.5) * TANK_H_CM;
+              break;
+            }
+          }
+        }
+      }
+
+      /**
+       * 更新頂部物理讀數與狀態徽章
+       */
+      function updateReadouts() {
+        const t = I18N[state.lang];
+        valLambda.textContent = state.lambda.toFixed(2);
+        valD.textContent = state.d.toFixed(2);
+        valA.textContent = state.a.toFixed(2);
+        valL.textContent = state.L.toFixed(1);
+
+        const aOverLambda = state.a / state.lambda;
+        readoutALambda.textContent = aOverLambda.toFixed(2);
+        if (aOverLambda <= 1.05) {
+          badgeDiffraction.textContent = t.badgeIdeal;
+          badgeDiffraction.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-300';
+        } else if (aOverLambda <= 1.6) {
+          badgeDiffraction.textContent = t.badgeModerate;
+          badgeDiffraction.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/20 text-amber-300';
+        } else {
+          badgeDiffraction.textContent = t.badgeStrong;
+          badgeDiffraction.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-rose-500/20 text-rose-300';
+        }
+
+        const lOverD = state.L / state.d;
+        readoutLD.textContent = lOverD.toFixed(2);
+        if (lOverD >= 3.0) {
+          badgeRegime.textContent = t.badgeFar;
+          badgeRegime.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-cyan-500/20 text-cyan-300';
+        } else if (lOverD >= 1.8) {
+          badgeRegime.textContent = t.badgeMid;
+          badgeRegime.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-amber-500/20 text-amber-300';
+        } else {
+          badgeRegime.textContent = t.badgeNear;
+          badgeRegime.className = 'px-1.5 py-0.5 rounded text-[11px] font-medium bg-rose-500/20 text-rose-300';
+        }
+
+        const deltaY = (state.L * state.lambda) / state.d;
+        readoutDeltaY.textContent = deltaY.toFixed(2);
+
+        if (measuredY1 !== null) {
+          readoutY1.textContent = measuredY1.toFixed(2);
+          const errPct = ((measuredY1 - deltaY) / deltaY) * 100;
+          const sign = errPct >= 0 ? '+' : '';
+          readoutError.textContent = `${t.errPrefix}${sign}${errPct.toFixed(1)}%`;
+        } else {
+          readoutY1.textContent = t.outOfView;
+          readoutError.textContent = '—';
+        }
+      }
+
+      /**
+       * 套用目前語言設定至所有介面文字與按鈕狀態
+       */
+      function applyLanguage(lang) {
+        state.lang = lang;
+        const t = I18N[lang];
+        document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+        document.title = t.pageTitle;
+
+        document.getElementById('uiTitle').innerHTML = t.titleHtml;
+        document.getElementById('uiSubtitle').innerHTML = t.subtitleHtml;
+        document.getElementById('uiPresetLabel').textContent = t.presetLabel;
+        document.getElementById('presetStandard').textContent = t.presetStandard;
+        document.getElementById('presetNearField').textContent = t.presetNearField;
+        document.getElementById('presetWideSlit').textContent = t.presetWideSlit;
+
+        document.getElementById('uiLabelALambda').textContent = t.labelALambda;
+        document.getElementById('uiHintALambda').textContent = t.hintALambda;
+        document.getElementById('uiLabelLD').textContent = t.labelLD;
+        document.getElementById('uiHintLD').textContent = t.hintLD;
+        document.getElementById('uiLabelDeltaY').textContent = t.labelDeltaY;
+        document.getElementById('uiLabelY1').textContent = t.labelY1;
+
+        document.getElementById('uiTankTitle').textContent = t.tankTitle;
+        document.getElementById('uiDragHint').textContent = t.dragHint;
+        parallelTitle.textContent = state.parallelMode === 'laser' ? t.parallelLaser : t.parallelBeads;
+        document.getElementById('uiFringeTitle').textContent = t.fringeTitle;
+
+        document.getElementById('uiLegendCrest').textContent = t.legendCrest;
+        document.getElementById('uiLegendTrough').textContent = t.legendTrough;
+        document.getElementById('uiLegendLine').textContent = t.legendLine;
+        document.getElementById('uiLegendNode').textContent = t.legendNode;
+        document.getElementById('uiLegendFarField').textContent = t.legendFarField;
+        document.getElementById('uiTankSize').textContent = t.tankSize;
+
+        document.getElementById('uiLabelLambda').textContent = t.labelLambda;
+        document.getElementById('uiLabelD').textContent = t.labelD;
+        document.getElementById('uiLabelA').textContent = t.labelA;
+        document.getElementById('uiLabelL').textContent = t.labelL;
+        document.getElementById('uiLMin').textContent = t.lMin;
+        document.getElementById('uiLMax').textContent = t.lMax;
+
+        btnPlayPause.textContent = state.isPlaying ? t.btnPause : t.btnPlay;
+        btnSlowMo.textContent = t.btnSlowMo;
+        btnStrobe.textContent = t.btnStrobe;
+        modeLaser.textContent = t.modeLaser;
+        modeBeads.textContent = t.modeBeads;
+        fringeCyan.textContent = t.fringeCyan;
+        fringeRed.textContent = t.fringeRed;
+        document.getElementById('uiToggleNodal').textContent = t.toggleNodal;
+        document.getElementById('uiToggleFarField').textContent = t.toggleFarField;
+
+        // 更新語言選單按鈕高亮樣式
+        const activeLangCls = 'min-w-[116px] px-5 py-2.5 rounded-lg text-sm font-bold tracking-wide bg-cyan-500/30 text-cyan-100 border border-cyan-300/70 transition whitespace-nowrap';
+        const idleLangCls = 'min-w-[116px] px-5 py-2.5 rounded-lg text-sm font-bold tracking-wide text-slate-300 hover:text-white hover:bg-slate-800/80 transition whitespace-nowrap';
+        document.getElementById('langZh').className = lang === 'zh' ? activeLangCls : idleLangCls;
+        document.getElementById('langEn').className = lang === 'en' ? activeLangCls : idleLangCls;
+
+        updateReadouts();
+      }
+
+      function rebuildLineOnly() {
+        precomputeLineProfile();
+        updateReadouts();
+      }
+
+      function rebuildAll() {
+        precompute2DField();
+        precomputeLineProfile();
+        updateReadouts();
+      }
+
+      /**
+       * 依據容器實際尺寸動態調整三個 Canvas 的解析度，確保 1:1 Y 軸對齊且清晰不模糊
+       */
+      const canvases = [tankCanvas, parallelCanvas, fringeCanvas];
+      function resizeCanvases() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvases.forEach((canvas) => {
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(1, Math.round(rect.width * dpr));
+          const h = Math.max(1, Math.round(rect.height * dpr));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+        });
+      }
+
+      /**
+       * 繪製 1. 俯視二維水波槽 (Top-Down Ripple Tank)
+       */
+      function drawTank(cosP, sinP) {
+        const w = tankCanvas.width;
+        const h = tankCanvas.height;
+        const total = GRID_W * GRID_H;
+
+        // 依相位旋轉複數波場並查表著色至離屏 ImageData
+        const kRe = cosP * 1.15 * LUT_HALF;
+        const kIm = sinP * 1.15 * LUT_HALF;
+        const maxIdx = LUT_HALF * 2;
+        for (let i = 0; i < total; i++) {
+          let idx = (fieldRe[i] * kRe + fieldIm[i] * kIm + LUT_HALF + 0.5) | 0;
+          if (idx < 0) idx = 0;
+          else if (idx > maxIdx) idx = maxIdx;
+          offPixels[i] = colorLUT[idx];
+        }
+        offCtx.putImageData(offImg, 0, 0);
+
+        tankCtx.imageSmoothingEnabled = true;
+        tankCtx.drawImage(offCanvas, 0, 0, w, h);
+
+        const cmToX = (x) => (x / TANK_W_CM) * w;
+        const cmToY = (y) => ((y + TANK_H_CM / 2) / TANK_H_CM) * h;
+
+        // 繪製節線雙曲線 (破壞性干涉靜止點)
+        if (state.showNodal) {
+          tankCtx.save();
+          tankCtx.strokeStyle = 'rgba(251, 113, 133, 0.52)';
+          tankCtx.lineWidth = Math.max(1.2, w * 0.0025);
+          tankCtx.setLineDash([5, 5]);
+          const maxOrder = Math.floor(state.d / state.lambda + 0.5);
+          for (let m = 0; m < maxOrder; m++) {
+            const diff = (m + 0.5) * state.lambda;
+            if (diff >= state.d) continue;
+            const aHyp = diff / 2;
+            const bHyp = Math.sqrt((state.d / 2) * (state.d / 2) - aHyp * aHyp);
+            for (const sign of [-1, 1]) {
+              tankCtx.beginPath();
+              let started = false;
+              for (let s = 0; s <= 40; s++) {
+                const dx = (s / 40) * (TANK_W_CM - BARRIER_X_CM);
+                const dy = sign * aHyp * Math.sqrt(1 + (dx * dx) / (bHyp * bHyp));
+                if (Math.abs(dy) > TANK_H_CM / 2 + 1) break;
+                const px = cmToX(BARRIER_X_CM + dx);
+                const py = cmToY(dy);
+                if (!started) {
+                  tankCtx.moveTo(px, py);
+                  started = true;
+                } else {
+                  tankCtx.lineTo(px, py);
+                }
+              }
+              tankCtx.stroke();
+            }
+          }
+          tankCtx.restore();
+        }
+
+        // 繪製雙狹縫擋板
+        const bx = cmToX(BARRIER_X_CM);
+        const bw = Math.max(4, w * 0.012);
+        const effA = Math.min(state.a, state.d - 0.25);
+        const s1Top = cmToY(-state.d / 2 - effA / 2);
+        const s1Bot = cmToY(-state.d / 2 + effA / 2);
+        const s2Top = cmToY(state.d / 2 - effA / 2);
+        const s2Bot = cmToY(state.d / 2 + effA / 2);
+
+        tankCtx.fillStyle = '#334155';
+        tankCtx.strokeStyle = '#94a3b8';
+        tankCtx.lineWidth = 1;
+        const segments = [
+          [0, s1Top],
+          [s1Bot, s2Top],
+          [s2Bot, h]
+        ];
+        segments.forEach(([y0, y1]) => {
+          if (y1 > y0) {
+            tankCtx.fillRect(bx - bw / 2, y0, bw, y1 - y0);
+            tankCtx.strokeRect(bx - bw / 2, y0, bw, y1 - y0);
+          }
+        });
+
+        // 繪製綠色觀測截線 x = BARRIER_X_CM + L
+        const lx = cmToX(BARRIER_X_CM + state.L);
+        tankCtx.save();
+        tankCtx.strokeStyle = 'rgba(52, 211, 153, 0.9)';
+        tankCtx.lineWidth = Math.max(2, w * 0.004);
+        tankCtx.shadowColor = 'rgba(52, 211, 153, 0.7)';
+        tankCtx.shadowBlur = 8;
+        tankCtx.beginPath();
+        tankCtx.moveTo(lx, 0);
+        tankCtx.lineTo(lx, h);
+        tankCtx.stroke();
+        tankCtx.restore();
+      }
+
+      /**
+       * 繪製 2. 平行視角即時觀察（一字線雷射 / 輕質浮標排）
+       */
+      function drawParallelView(cosP, sinP) {
+        const w = parallelCanvas.width;
+        const h = parallelCanvas.height;
+        parallelCtx.clearRect(0, 0, w, h);
+
+        // 背景網格與中心平衡軸
+        parallelCtx.fillStyle = '#040812';
+        parallelCtx.fillRect(0, 0, w, h);
+
+        const midX = w * 0.5;
+        parallelCtx.strokeStyle = 'rgba(51, 65, 85, 0.55)';
+        parallelCtx.lineWidth = 1;
+        parallelCtx.beginPath();
+        parallelCtx.moveTo(midX, 0);
+        parallelCtx.lineTo(midX, h);
+        parallelCtx.stroke();
+
+        // 遠場 Δy = Lλ/d 刻度
+        if (state.showFarField) {
+          const deltaY = (state.L * state.lambda) / state.d;
+          parallelCtx.save();
+          parallelCtx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+          parallelCtx.lineWidth = 1;
+          parallelCtx.setLineDash([4, 4]);
+          for (let m = -5; m <= 5; m++) {
+            const yCm = m * deltaY;
+            if (Math.abs(yCm) > TANK_H_CM / 2) continue;
+            const py = ((yCm + TANK_H_CM / 2) / TANK_H_CM) * h;
+            parallelCtx.beginPath();
+            parallelCtx.moveTo(0, py);
+            parallelCtx.lineTo(w, py);
+            parallelCtx.stroke();
+          }
+          parallelCtx.restore();
+        }
+
+        const scaleX = w * 0.38;
+        const invMax = lineMaxEnv > 0 ? 1 / lineMaxEnv : 1;
+
+        if (state.parallelMode === 'laser') {
+          // 振幅包絡線（淡淡的虛線）
+          parallelCtx.strokeStyle = 'rgba(52, 211, 153, 0.28)';
+          parallelCtx.lineWidth = 1.5;
+          parallelCtx.beginPath();
+          for (let i = 0; i < LINE_SAMPLES; i++) {
+            const py = ((i + 0.5) / LINE_SAMPLES) * h;
+            const px = midX + lineEnv[i] * invMax * scaleX;
+            if (i === 0) parallelCtx.moveTo(px, py);
+            else parallelCtx.lineTo(px, py);
+          }
+          parallelCtx.stroke();
+
+          // 一字線雷射即時波形
+          parallelCtx.save();
+          parallelCtx.strokeStyle = '#34d399';
+          parallelCtx.lineWidth = Math.max(2, w * 0.012);
+          parallelCtx.shadowColor = '#10b981';
+          parallelCtx.shadowBlur = 10;
+          parallelCtx.beginPath();
+          for (let i = 0; i < LINE_SAMPLES; i++) {
+            const py = ((i + 0.5) / LINE_SAMPLES) * h;
+            const disp = (lineRe[i] * cosP + lineIm[i] * sinP) * invMax;
+            const px = midX + disp * scaleX;
+            if (i === 0) parallelCtx.moveTo(px, py);
+            else parallelCtx.lineTo(px, py);
+          }
+          parallelCtx.stroke();
+          parallelCtx.restore();
+        } else {
+          // 輕質浮標陣列模式
+          const count = 36;
+          for (let k = 0; k < count; k++) {
+            const idx = Math.min(LINE_SAMPLES - 1, Math.floor(((k + 0.5) / count) * LINE_SAMPLES));
+            const py = ((k + 0.5) / count) * h;
+            const disp = (lineRe[idx] * cosP + lineIm[idx] * sinP) * invMax;
+            const px = midX + disp * scaleX;
+
+            parallelCtx.strokeStyle = 'rgba(52, 211, 153, 0.22)';
+            parallelCtx.lineWidth = 1;
+            parallelCtx.beginPath();
+            parallelCtx.moveTo(midX, py);
+            parallelCtx.lineTo(px, py);
+            parallelCtx.stroke();
+
+            parallelCtx.fillStyle = Math.abs(disp) > 0.12 ? '#6ee7b7' : '#fb7185';
+            parallelCtx.beginPath();
+            parallelCtx.arc(px, py, Math.max(3, w * 0.022), 0, Math.PI * 2);
+            parallelCtx.fill();
+          }
+        }
+      }
+
+      /**
+       * 繪製 3. 類光學明暗條紋屏幕（強度 ∝ 振幅平方）
+       */
+      function drawFringeScreen() {
+        const w = fringeCanvas.width;
+        const h = fringeCanvas.height;
+        const invMax = lineMaxEnv > 0 ? 1 / lineMaxEnv : 1;
+
+        for (let y = 0; y < h; y++) {
+          const idx = Math.min(LINE_SAMPLES - 1, Math.floor((y / h) * LINE_SAMPLES));
+          const normAmp = lineEnv[idx] * invMax;
+          const intensity = Math.min(1, normAmp * normAmp * 1.15);
+
+          if (state.fringeTheme === 'red') {
+            const r = Math.round(255 * Math.pow(intensity, 0.8));
+            const g = Math.round(55 * Math.pow(intensity, 2.2));
+            const b = Math.round(40 * Math.pow(intensity, 2.6));
+            fringeCtx.fillStyle = `rgb(${r},${g},${b})`;
+          } else {
+            const r = Math.round(60 * Math.pow(intensity, 1.8));
+            const g = Math.round(235 * Math.pow(intensity, 0.9));
+            const b = Math.round(255 * Math.pow(intensity, 0.78));
+            fringeCtx.fillStyle = `rgb(${r},${g},${b})`;
+          }
+          fringeCtx.fillRect(0, y, w, 1);
+        }
+
+        // 遠場 Δy 刻度標記
+        if (state.showFarField) {
+          const deltaY = (state.L * state.lambda) / state.d;
+          fringeCtx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+          fringeCtx.lineWidth = Math.max(1.5, h * 0.003);
+          for (let m = -5; m <= 5; m++) {
+            const yCm = m * deltaY;
+            if (Math.abs(yCm) > TANK_H_CM / 2) continue;
+            const py = ((yCm + TANK_H_CM / 2) / TANK_H_CM) * h;
+            fringeCtx.beginPath();
+            fringeCtx.moveTo(0, py);
+            fringeCtx.lineTo(w * 0.22, py);
+            fringeCtx.moveTo(w * 0.78, py);
+            fringeCtx.lineTo(w, py);
+            fringeCtx.stroke();
+          }
+        }
+      }
+
+      /**
+       * 主動畫迴圈 (60 FPS)：暫停或頻閃定格時自動停止，操作任何控制項時由 invalidate() 重新喚醒
+       */
+      let lastTime = 0;
+      let rafId = 0;
+      let fringeDirty = true; // 條紋屏幕不隨相位變化，僅在參數改變時重繪
+
+      function render() {
+        const cosP = Math.cos(state.phase);
+        const sinP = Math.sin(state.phase);
+        drawTank(cosP, sinP);
+        drawParallelView(cosP, sinP);
+        if (fringeDirty) {
+          drawFringeScreen();
+          fringeDirty = false;
+        }
+      }
+
+      function animate(now) {
+        rafId = 0;
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        const moving = state.isPlaying && !state.strobe;
+        if (moving) {
+          const speed = state.slowMo ? 2.2 : 6.2;
+          state.phase -= dt * speed;
+        }
+        render();
+        if (moving) rafId = requestAnimationFrame(animate);
+      }
+
+      function invalidate() {
+        fringeDirty = true;
+        if (!rafId) {
+          lastTime = 0;
+          rafId = requestAnimationFrame(animate);
+        }
+      }
+
+      // === 滑桿事件綁定 ===
+      sliderLambda.addEventListener('input', (e) => {
+        state.lambda = parseFloat(e.target.value);
+        rebuildAll();
+      });
+      sliderD.addEventListener('input', (e) => {
+        state.d = parseFloat(e.target.value);
+        rebuildAll();
+      });
+      sliderA.addEventListener('input', (e) => {
+        state.a = parseFloat(e.target.value);
+        rebuildAll();
+      });
+      sliderL.addEventListener('input', (e) => {
+        state.L = parseFloat(e.target.value);
+        rebuildLineOnly();
+      });
+
+      // === 畫布直接拖曳觀測截線 L（支援滑鼠與觸控） ===
+      function updateLFromClientX(clientX) {
+        const rect = tankCanvas.getBoundingClientRect();
+        const xCm = ((clientX - rect.left) / rect.width) * TANK_W_CM;
+        const newL = Math.min(24.0, Math.max(4.0, xCm - BARRIER_X_CM));
+        state.L = Math.round(newL * 5) / 5; // 對齊 0.2 cm 步進
+        sliderL.value = state.L;
+        rebuildLineOnly();
+        invalidate();
+      }
+
+      // 觸控起點；確認為橫向拖曳後設為 null
+      let touchStart = null;
+
+      tankCanvas.addEventListener('pointerdown', (e) => {
+        const rect = tankCanvas.getBoundingClientRect();
+        const xCm = ((e.clientX - rect.left) / rect.width) * TANK_W_CM;
+        // 點擊擋板右側任意處皆可拖曳或跳轉截線
+        if (xCm > BARRIER_X_CM + 1.5) {
+          state.isDraggingL = true;
+          tankCanvas.setPointerCapture(e.pointerId);
+          // 觸控時先不跳轉，避免垂直捲動頁面時誤移截線（改由拖曳或輕點放開時更新）
+          touchStart = e.pointerType === 'touch' ? { x: e.clientX, y: e.clientY } : null;
+          if (!touchStart) updateLFromClientX(e.clientX);
+        }
+      });
+
+      tankCanvas.addEventListener('pointermove', (e) => {
+        const rect = tankCanvas.getBoundingClientRect();
+        const xCm = ((e.clientX - rect.left) / rect.width) * TANK_W_CM;
+        const distToLine = Math.abs(xCm - (BARRIER_X_CM + state.L));
+        tankCanvas.style.cursor = state.isDraggingL ? 'grabbing' : (distToLine < 1.8 ? 'ew-resize' : 'default');
+
+        if (state.isDraggingL) {
+          if (touchStart) {
+            const dx = Math.abs(e.clientX - touchStart.x);
+            if (dx < 6 || dx <= Math.abs(e.clientY - touchStart.y)) return;
+            touchStart = null;
+          }
+          updateLFromClientX(e.clientX);
+        }
+      });
+
+      tankCanvas.addEventListener('pointercancel', () => {
+        state.isDraggingL = false;
+      });
+
+      tankCanvas.addEventListener('pointerup', (e) => {
+        if (state.isDraggingL && e.pointerType === 'touch') updateLFromClientX(e.clientX);
+        state.isDraggingL = false;
+        if (tankCanvas.hasPointerCapture(e.pointerId)) {
+          tankCanvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      // === 按鈕與模式切換 ===
+      const btnPlayPause = document.getElementById('btnPlayPause');
+      const btnSlowMo = document.getElementById('btnSlowMo');
+      const btnStrobe = document.getElementById('btnStrobe');
+      const modeLaser = document.getElementById('modeLaser');
+      const modeBeads = document.getElementById('modeBeads');
+      const fringeCyan = document.getElementById('fringeCyan');
+      const fringeRed = document.getElementById('fringeRed');
+
+      btnPlayPause.addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        const t = I18N[state.lang];
+        btnPlayPause.textContent = state.isPlaying ? t.btnPause : t.btnPlay;
+      });
+
+      btnSlowMo.addEventListener('click', () => {
+        state.slowMo = !state.slowMo;
+        btnSlowMo.className = state.slowMo
+          ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 transition'
+          : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+      });
+
+      btnStrobe.addEventListener('click', () => {
+        state.strobe = !state.strobe;
+        btnStrobe.className = state.strobe
+          ? 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-amber-500/20 text-amber-300 border border-amber-500/50 transition'
+          : 'px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition';
+      });
+
+      function setParallelMode(mode) {
+        state.parallelMode = mode;
+        const t = I18N[state.lang];
+        const activeCls = 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 transition';
+        const idleCls = 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        modeLaser.className = mode === 'laser' ? activeCls : idleCls;
+        modeBeads.className = mode === 'beads' ? activeCls : idleCls;
+        parallelTitle.textContent = mode === 'laser' ? t.parallelLaser : t.parallelBeads;
+      }
+      modeLaser.addEventListener('click', () => setParallelMode('laser'));
+      modeBeads.addEventListener('click', () => setParallelMode('beads'));
+
+      function setFringeTheme(theme) {
+        state.fringeTheme = theme;
+        fringeCyan.className = theme === 'cyan'
+          ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 transition'
+          : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+        fringeRed.className = theme === 'red'
+          ? 'flex-1 py-1.5 rounded-lg text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/40 transition'
+          : 'flex-1 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition';
+      }
+      fringeCyan.addEventListener('click', () => setFringeTheme('cyan'));
+      fringeRed.addEventListener('click', () => setFringeTheme('red'));
+
+      document.getElementById('toggleNodal').addEventListener('change', (e) => {
+        state.showNodal = e.target.checked;
+      });
+      document.getElementById('toggleFarField').addEventListener('change', (e) => {
+        state.showFarField = e.target.checked;
+      });
+
+      // === 預設情境 ===
+      function applyPreset(lambda, d, a, L) {
+        state.lambda = lambda;
+        state.d = d;
+        state.a = a;
+        state.L = L;
+        sliderLambda.value = lambda;
+        sliderD.value = d;
+        sliderA.value = a;
+        sliderL.value = L;
+        rebuildAll();
+      }
+
+      document.getElementById('presetStandard').addEventListener('click', () => applyPreset(1.6, 4.0, 1.0, 14.0));
+      document.getElementById('presetNearField').addEventListener('click', () => applyPreset(1.6, 5.0, 1.0, 6.0));
+      document.getElementById('presetWideSlit').addEventListener('click', () => applyPreset(1.4, 4.5, 2.6, 16.0));
+
+      // === 語言切換事件 ===
+      document.getElementById('langZh').addEventListener('click', () => applyLanguage('zh'));
+      document.getElementById('langEn').addEventListener('click', () => applyLanguage('en'));
+
+      // === 初始化 ===
+      function handleResize() {
+        resizeCanvases();
+        fringeDirty = true;
+        render(); // 改變尺寸會清空畫布，立即重繪以免閃爍
+      }
+      rebuildAll();
+      applyLanguage(state.lang);
+      handleResize();
+      window.addEventListener('resize', handleResize);
+      const resizeObserver = new ResizeObserver(handleResize);
+      canvases.forEach((canvas) => resizeObserver.observe(canvas));
+      // 所有控制項的變更都會冒泡至 document，統一在此喚醒重繪
+      ['input', 'change', 'click'].forEach((type) => document.addEventListener(type, invalidate));
+      invalidate();
+    })();
+  </script>
+</body>
+</html>

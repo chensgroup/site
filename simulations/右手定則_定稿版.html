@@ -4,8 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>物理探究實驗室：電流磁效應與安培右手定則</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js"></script>
-    <script src="https://freshfork.github.io/p5.EasyCam/p5.easycam.min.js"></script>
+    <script>
+        // ?lang=en 顯示英文，其餘顯示中文
+        const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+        const tr = (zh, en) => isEn ? en : zh;
+    </script>
+    <script src="lib/p5.min.js"></script>
+    <script src="lib/p5.easycam.min.js"></script>
     
     <style>
         body { margin: 0; background: #050505; color: #fff; font-family: "Microsoft JhengHei", sans-serif; overflow: hidden; user-select: none; }
@@ -90,12 +95,59 @@
             letter-spacing: 0.5px; pointer-events: none;
             background: rgba(0, 0, 0, 0.2); padding: 6px 10px; border-radius: 6px;
         }
+        html[lang="en"] #copyright-notice { letter-spacing: 0; font-size: 10px; }
+        #guide-panel #copyright-notice { position: static; margin-top: 12px; padding: 6px 0 0; background: none; } /* 小螢幕時由 placeNotice 移入 */
+
+        main { position: fixed; inset: 0; overflow: hidden; } /* p5 畫布的容器：手機轉向時不撐寬頁面 */
+
+        /* 小螢幕（條件需與 phoneLayout、shortLayout 相同） */
+        @media (max-width: 620px) and (min-height: 481px), (max-width: 900px) and (orientation: portrait), (max-height: 480px) and (orientation: landscape) {
+            .control-group, .view-group { padding: 5px; font-size: 0; }
+            .control-group > div, .view-group > div { display: none; }
+            .var-btn, .action-btn { margin: 0; padding: 8px 4px; font-size: 12px; text-align: center; }
+            .action-btn:hover { transform: none; }
+            #ui-layer { top: 8px; left: 8px; gap: 6px; }
+            #guide-panel { right: 8px; box-sizing: border-box; padding: 12px 14px; font-size: 14px; }
+            .step p, .step ul { margin: 8px 0; }
+            .step-title { font-size: 16px; margin-bottom: 8px; padding-bottom: 4px; }
+            .step-btn-group { flex-direction: row; margin-top: 10px; }
+            .step-btn { padding: 9px 8px; font-size: 14px; }
+            .step-btn-group .reset-btn { margin-top: 0 !important; }
+            .quiz-box { padding: 10px; margin: 8px 0; }
+            .quiz-title { font-size: 14px; margin-bottom: 8px; }
+            .quiz-feedback { font-size: 14px; }
+            #drag-sandbox { margin-top: 8px; padding: 8px; }
+            .drag-pool { margin: 6px 0; }
+            .click-token { width: 48px; height: 48px; font-size: 24px; }
+            #celebration-overlay h1 { font-size: 26px; }
+            #celebration-overlay p { font-size: 17px; padding: 0 20px; }
+        }
+        /* 直立：按鈕在上、引導面板在下，中間留給 3D 場景 */
+        @media (max-width: 620px) and (min-height: 481px), (max-width: 900px) and (orientation: portrait) {
+            #ui-layer { right: 8px; width: auto; }
+            .control-group { display: flex; gap: 5px; }
+            .view-group .action-btn { width: calc((100% - 10px) / 3); margin: 0 5px 5px 0; }
+            .view-group .action-btn:nth-of-type(n+4) { width: calc((100% - 5px) / 2); margin-bottom: 0; }
+            .view-group .action-btn:nth-of-type(3), .view-group .action-btn:nth-of-type(5) { margin-right: 0; }
+            #guide-panel { top: auto; bottom: 8px; left: 8px; width: auto; max-height: 44vh; }
+            #dz-left, #dz-right { top: 145px; bottom: calc(44vh + 16px); height: auto; }
+        }
+        /* 橫放：按鈕在左、引導面板在右，中間留給 3D 場景 */
+        @media (max-height: 480px) and (orientation: landscape) {
+            :root { --gap: calc(60vw - 146px); }
+            #ui-layer { width: 130px; max-height: calc(100vh - 16px); overflow-y: auto; scrollbar-width: none; }
+            .var-btn, .action-btn { padding: 6px 4px; margin-bottom: 4px; }
+            #guide-panel { top: 8px; width: calc(40vw - 8px); max-height: calc(100vh - 16px); }
+            #dz-left, #dz-right { top: 15vh; height: 70vh; width: calc(var(--gap) * 0.36); }
+            #dz-left { left: calc(142px + var(--gap) * 0.06); }
+            #dz-right { left: calc(142px + var(--gap) * 0.58); }
+        }
     </style>
 </head>
 <body>
 
 <!-- 左下角計畫支持、主持人與感謝評審頁面 -->
-<div id="copyright-notice">
+<div id="copyright-notice" data-en="© 2026 Physics Inquiry Lab. All rights reserved.<br>Supported by the 2026 Pocket Physics Lab project<br>PI: Dr. Yu Lim Chen, National Taiwan Normal University<br>Thanks for review: Prof. 陳美瑜, Nat’l Kaohsiung Normal Univ.">
     © 2026 物理探究實驗室．版權所有<br>
     本教材由 2026 年口袋裡的物理實驗室計畫支持<br>
     計畫主持人：國立臺灣師範大學 陳育霖博士<br>
@@ -104,209 +156,209 @@
 
 <div id="celebration-overlay">
     <canvas id="fireworks-canvas"></canvas>
-    <h1>👍 恭喜你學完右手按讚定則，給你一個讚！</h1>
-    <p>你已經成功重演了安培的科學發現之旅！</p>
-    <button class="step-btn" onclick="closeCelebration()" style="width:200px; background:#ff4b2b;">🔄 重新體驗</button>
+    <h1 data-en="👍 Congratulations, you've mastered the right-hand thumb rule. Thumbs up to you!">👍 恭喜你學完右手按讚定則，給你一個讚！</h1>
+    <p data-en="You have successfully retraced Ampère's journey of discovery!">你已經成功重演了安培的科學發現之旅！</p>
+    <button class="step-btn" onclick="closeCelebration()" style="width:200px; background:#ff4b2b;" data-en="🔄 Start again">🔄 重新體驗</button>
 </div>
 
 <div id="dz-left" onclick="clickPlaceSymbol('LEFT')">
-    <div id="dz-left-content" class="dz-text">【 -X 軸 左側空間 】<br>點擊投放</div>
+    <div id="dz-left-content" class="dz-text" data-en="[ -X axis: left side ]<br>Click to place">【 -X 軸 左側空間 】<br>點擊投放</div>
 </div>
 <div id="dz-right" onclick="clickPlaceSymbol('RIGHT')">
-    <div id="dz-right-content" class="dz-text">【 +X 軸 右側空間 】<br>點擊投放</div>
+    <div id="dz-right-content" class="dz-text" data-en="[ +X axis: right side ]<br>Click to place">【 +X 軸 右側空間 】<br>點擊投放</div>
 </div>
 
 <div id="ui-layer">
     <div class="control-group">
-        <div style="font-size: 11px; color: #ff8a75; margin-bottom: 4px; font-weight: bold;">⚡ 電流變因</div>
-        <button id="tab-up" class="var-btn active-tab" onclick="switchTab(true)">⬆️ 電流：向上</button>
-        <button id="tab-down" class="var-btn" onclick="switchTab(false)">⬇️ 電流：向下</button>
-        <button id="btn-hand" class="action-btn" onclick="toggleHand()" style="display: none; margin-top: 4px;">👋 顯示右手模型</button>
+        <div style="font-size: 11px; color: #ff8a75; margin-bottom: 4px; font-weight: bold;" data-en="⚡ Current direction">⚡ 電流變因</div>
+        <button id="tab-up" class="var-btn active-tab" onclick="switchTab(true)" data-en="⬆️ Current: up">⬆️ 電流：向上</button>
+        <button id="tab-down" class="var-btn" onclick="switchTab(false)" data-en="⬇️ Current: down">⬇️ 電流：向下</button>
+        <button id="btn-hand" class="action-btn" onclick="toggleHand()" style="display: none; margin-top: 4px;" data-en="👋 Show right hand">👋 顯示右手模型</button>
     </div>
     
     <div id="view-panel" class="view-group">
-        <div style="font-size: 11px; margin-bottom: 4px; color: #85c1e9; font-weight: bold;">🔭 視角轉換</div>
-        <button class="action-btn" onclick="setView('2D_BACK')">🔲 2D 全景模式</button>
-        <button class="action-btn" onclick="setView('3D')">📦 3D 自由模式</button>
-        <button class="action-btn" onclick="setView('TOP')">📐 俯視平面圖</button>
-        <button class="action-btn" id="btn-left-rings" onclick="toggleHelperRings()" style="background: #6c5ce7; border-color: #a29bfe;">🔮 同心圓模式</button>
-        <button class="action-btn reset-btn" onclick="resetSimulator()">🔄 重置實驗</button>
+        <div style="font-size: 11px; margin-bottom: 4px; color: #85c1e9; font-weight: bold;" data-en="🔭 Change view">🔭 視角轉換</div>
+        <button class="action-btn" onclick="setView('2D_BACK')" data-en="🔲 2D full view">🔲 2D 全景模式</button>
+        <button class="action-btn" onclick="setView('3D')" data-en="📦 3D free view">📦 3D 自由模式</button>
+        <button class="action-btn" onclick="setView('TOP')" data-en="📐 Top view">📐 俯視平面圖</button>
+        <button class="action-btn" id="btn-left-rings" onclick="toggleHelperRings()" style="background: #6c5ce7; border-color: #a29bfe;" data-en="🔮 Concentric circles">🔮 同心圓模式</button>
+        <button class="action-btn reset-btn" onclick="resetSimulator()" data-en="🔄 Reset">🔄 重置實驗</button>
     </div>
 </div>
 
 <div id="guide-panel">
     <div id="step1" class="step active">
-        <div class="step-title">1. 現象起手：觀察電流</div>
-        <p>觀察中央鉛直的灰色導線與紅色箭頭。點選左側按鈕可以任意切換電流的方向。</p>
+        <div class="step-title" data-en="1. Start: observe the current">1. 現象起手：觀察電流</div>
+        <p data-en="Look at the vertical gray wire in the center and the red arrow. Use the “Current: up / down” buttons to switch the direction at any time.">觀察中央鉛直的灰色導線與紅色箭頭。點選「電流：向上／向下」按鈕可以任意切換電流的方向。</p>
         <div class="quiz-box">
-            <div class="quiz-title">🤔 思考一下：紅色箭頭的方向代表什麼呢？</div>
+            <div class="quiz-title" data-en="🤔 Think: what does the direction of the red arrow represent?">🤔 思考一下：紅色箭頭的方向代表什麼呢？</div>
             <div class="quiz-options">
-                <button id="s1-opt-v" class="quiz-opt-btn" onclick="checkStep1Quiz('V')">電壓</button>
-                <button id="s1-opt-i" class="quiz-opt-btn" onclick="checkStep1Quiz('I')">電流</button>
+                <button id="s1-opt-v" class="quiz-opt-btn" onclick="checkStep1Quiz('V')" data-en="Voltage">電壓</button>
+                <button id="s1-opt-i" class="quiz-opt-btn" onclick="checkStep1Quiz('I')" data-en="Current">電流</button>
             </div>
             <div id="s1-feedback" class="quiz-feedback"></div>
         </div>
         <div class="step-btn-group">
-            <button id="step1-next-btn" class="step-btn" onclick="nextStep(2)" style="display: none;">下一步：觀察磁場現形 ➔</button>
+            <button id="step1-next-btn" class="step-btn" onclick="nextStep(2)" style="display: none;" data-en="Next: reveal the magnetic field ➔">下一步：觀察磁場現形 ➔</button>
         </div>
     </div>
     
     <div id="step2" class="step">
-        <div class="step-title">2. 空間特徵：解鎖環形</div>
-        <p>導線周圍浮現了藍色的環形磁場！點選下方 3D 模式，用手指在平板上按住並轉動觀察。</p>
+        <div class="step-title" data-en="2. Shape in space: the rings">2. 空間特徵：解鎖環形</div>
+        <p data-en="Blue rings of magnetic field have appeared around the wire! Tap 3D free view below, then press and drag with your finger on a tablet to rotate the view.">導線周圍浮現了藍色的環形磁場！點選下方 3D 模式，用手指在平板上按住並轉動觀察。</p>
         
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <button class="action-btn" onclick="setView('3D')" style="margin:0; flex: 1; background: #27ae60; border-color: #2ecc71; font-size:14px; padding:10px; text-align:center;">📦 3D 自由模式</button>
-            <button class="action-btn" id="btn-helper-rings" onclick="toggleHelperRings()" style="margin:0; flex: 1; background: #9b59b6; border-color: #8e44ad; text-align: center; padding-left: 0; font-size:14px; padding:10px;">🔮 開啟同心圓模式</button>
+            <button class="action-btn" onclick="setView('3D')" style="margin:0; flex: 1; background: #27ae60; border-color: #2ecc71; font-size:14px; padding:10px; text-align:center;" data-en="📦 3D free view">📦 3D 自由模式</button>
+            <button class="action-btn" id="btn-helper-rings" onclick="toggleHelperRings()" style="margin:0; flex: 1; background: #9b59b6; border-color: #8e44ad; text-align: center; padding-left: 0; font-size:14px; padding:10px;" data-en="🔮 Show concentric circles">🔮 開啟同心圓模式</button>
         </div>
         
         <!-- 步驟二問答區 -->
         <div id="s2-quiz-area" class="quiz-box">
-            <div id="s2-stage-header" class="quiz-title" style="border-bottom: 1px dashed rgba(241,196,15,0.4); padding-bottom:4px; margin-bottom:8px;">📊 探究任務 A：【電流向上】觀察</div>
+            <div id="s2-stage-header" class="quiz-title" style="border-bottom: 1px dashed rgba(241,196,15,0.4); padding-bottom:4px; margin-bottom:8px;" data-en="📊 Task A: observe [Current up]">📊 探究任務 A：【電流向上】觀察</div>
             
             <!-- Q1 -->
             <div id="s2-q1-area">
-                <div class="quiz-title">Q1：請用滑鼠或手指拖曳導線轉動，把紅色箭頭轉到左手邊，觀察導線左右兩側的藍色箭頭指向有無改變？</div>
+                <div class="quiz-title" data-en="Q1: Drag with the mouse or your finger to rotate the wire until the red arrow is on your left. Do the directions of the blue arrows on the left and right of the wire change?">Q1：請用滑鼠或手指拖曳導線轉動，把紅色箭頭轉到左手邊，觀察導線左右兩側的藍色箭頭指向有無改變？</div>
                 <div class="quiz-options">
                     <!-- 🆕 移除圈叉暗示 -->
-                    <button id="s2-q1-opt1" class="quiz-opt-btn" onclick="checkStep2Q1(1)">沒有改變</button>
-                    <button id="s2-q1-opt2" class="quiz-opt-btn" onclick="checkStep2Q1(2)">有改變</button>
+                    <button id="s2-q1-opt1" class="quiz-opt-btn" onclick="checkStep2Q1(1)" data-en="No change">沒有改變</button>
+                    <button id="s2-q1-opt2" class="quiz-opt-btn" onclick="checkStep2Q1(2)" data-en="They change">有改變</button>
                 </div>
                 <div id="s2-q1-feedback" class="quiz-feedback"></div>
             </div>
             
             <!-- Q2 -->
             <div id="s2-q2-area" style="display: none; margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 10px;">
-                <div class="quiz-title">💡 提示：請先開啟「同心圓模式」！<br>Q2：這群藍色磁場的幾何特徵是？</div>
+                <div class="quiz-title" data-en="💡 Hint: turn on the concentric circles first!<br>Q2: What is the shape of this blue magnetic field?">💡 提示：請先開啟「同心圓模式」！<br>Q2：這群藍色磁場的幾何特徵是？</div>
                 <div class="quiz-options">
                     <!-- 🆕 移除圈叉暗示 -->
-                    <button id="s2-q2-opt1" class="quiz-opt-btn" onclick="checkStep2Q2(1)">圍繞導線的同心圓</button>
-                    <button id="s2-q2-opt2" class="quiz-opt-btn" onclick="checkStep2Q2(2)">平行導線的直線</button>
+                    <button id="s2-q2-opt1" class="quiz-opt-btn" onclick="checkStep2Q2(1)" data-en="Concentric circles around the wire">圍繞導線的同心圓</button>
+                    <button id="s2-q2-opt2" class="quiz-opt-btn" onclick="checkStep2Q2(2)" data-en="Straight lines parallel to the wire">平行導線的直線</button>
                 </div>
                 <div id="s2-q2-feedback" class="quiz-feedback"></div>
             </div>
         </div>
 
-        <button id="step2-go-down-btn" class="step-btn" onclick="triggerStep2DownExplore()" style="display: none; background: #e67e22;">⚡ 進入「電流向下」的探索</button>
+        <button id="step2-go-down-btn" class="step-btn" onclick="triggerStep2DownExplore()" style="display: none; background: #e67e22;" data-en="⚡ Explore current down">⚡ 進入「電流向下」的探索</button>
 
         <div class="step-btn-group">
-            <button id="step2-next-btn" class="step-btn" onclick="nextStep(3)" style="display: none; background: #2ecc71;">下一步：從導線頭頂看斷面 ➔</button>
-            <button class="step-btn prev-btn" onclick="nextStep(1)">⬅️ 回上一步</button>
+            <button id="step2-next-btn" class="step-btn" onclick="nextStep(3)" style="display: none; background: #2ecc71;" data-en="Next: view the cross-section from above ➔">下一步：從導線頭頂看斷面 ➔</button>
+            <button class="step-btn prev-btn" onclick="nextStep(1)" data-en="⬅️ Back">⬅️ 回上一步</button>
         </div>
     </div>
     
     <div id="step3" class="step">
-        <div class="step-title">3. 斷面觀察與規律尋找</div>
-        <p>請點擊下方按鈕飛往導線正頭頂往下看，開啟數據蒐集：</p>
-        <button class="action-btn" onclick="setView('TOP')" style="background: #9b59b6; border-color: #8e44ad; font-size:14px; padding:10px; text-align:center; width:100%;">📐 從導線正頭頂往下看</button>
+        <div class="step-title" data-en="3. Cross-section: find the pattern">3. 斷面觀察與規律尋找</div>
+        <p data-en="Click the button below to fly directly above the wire, look down, and start collecting data:">請點擊下方按鈕飛往導線正頭頂往下看，開啟數據蒐集：</p>
+        <button class="action-btn" onclick="setView('TOP')" style="background: #9b59b6; border-color: #8e44ad; font-size:14px; padding:10px; text-align:center; width:100%;" data-en="📐 Look down from directly above the wire">📐 從導線正頭頂往下看</button>
         
         <div id="s3-quiz-area" class="quiz-box" style="display: none; margin-top: 15px;">
-            <div id="s3-stage-header" class="quiz-title" style="border-bottom: 1px dashed rgba(241,196,15,0.4); padding-bottom:4px; margin-bottom:8px;">📊 探究任務 A：【電流向上】觀察</div>
+            <div id="s3-stage-header" class="quiz-title" style="border-bottom: 1px dashed rgba(241,196,15,0.4); padding-bottom:4px; margin-bottom:8px;" data-en="📊 Task A: observe [Current up]">📊 探究任務 A：【電流向上】觀察</div>
             
             <div id="s3-q1-area">
-                <div class="quiz-title">Q1：現在中央的電流方向是？</div>
+                <div class="quiz-title" data-en="Q1: What is the direction of the current in the center now?">Q1：現在中央的電流方向是？</div>
                 <div class="quiz-options">
                     <!-- 🆕 移除圈叉暗示 -->
-                    <button id="s3-q1-opt1" class="quiz-opt-btn" onclick="checkStep3Q1(1)">射向我的眼睛</button>
-                    <button id="s3-q1-opt2" class="quiz-opt-btn" onclick="checkStep3Q1(2)">刺入黑板深處</button>
+                    <button id="s3-q1-opt1" class="quiz-opt-btn" onclick="checkStep3Q1(1)" data-en="Toward my eyes">射向我的眼睛</button>
+                    <button id="s3-q1-opt2" class="quiz-opt-btn" onclick="checkStep3Q1(2)" data-en="Into the board">刺入黑板深處</button>
                 </div>
                 <div id="s3-q1-feedback" class="quiz-feedback"></div>
             </div>
             
             <div id="s3-q2-area" style="display: none; margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 10px;">
-                <div class="quiz-title">Q2：此時藍色磁場環的幾何流向是？</div>
+                <div class="quiz-title" data-en="Q2: Which way do the blue magnetic field rings circulate now?">Q2：此時藍色磁場環的幾何流向是？</div>
                 <div class="quiz-options">
                     <!-- 🆕 移除圈叉暗示 -->
-                    <button id="s3-q2-opt1" class="quiz-opt-btn" onclick="checkStep3Q2(1)">順時針繞行</button>
-                    <button id="s3-q2-opt2" class="quiz-opt-btn" onclick="checkStep3Q2(2)">逆時針繞行</button>
+                    <button id="s3-q2-opt1" class="quiz-opt-btn" onclick="checkStep3Q2(1)" data-en="Clockwise">順時針繞行</button>
+                    <button id="s3-q2-opt2" class="quiz-opt-btn" onclick="checkStep3Q2(2)" data-en="Counterclockwise">逆時針繞行</button>
                 </div>
                 <div id="s3-q2-feedback" class="quiz-feedback"></div>
             </div>
         </div>
 
-        <button id="step3-go-down-btn" class="step-btn" onclick="triggerStep3DownExplore()" style="display: none; background: #e67e22;">⚡ 進入「電流向下」的探索</button>
+        <button id="step3-go-down-btn" class="step-btn" onclick="triggerStep3DownExplore()" style="display: none; background: #e67e22;" data-en="⚡ Explore current down">⚡ 進入「電流向下」的探索</button>
 
         <div id="s3-ampere-guide" class="quiz-box" style="display: none; border-color: #2ecc71;">
-            <div class="quiz-title" style="color: #2ecc71;">🎉 太棒了！已完成雙向資料收集！</div>
-            <button class="step-btn" onclick="triggerAmpereChoice()" style="background: #9b59b6; margin-top: 5px;">🎩 現在換你當安培</button>
+            <div class="quiz-title" style="color: #2ecc71;" data-en="🎉 Great! You have collected data for both directions!">🎉 太棒了！已完成雙向資料收集！</div>
+            <button class="step-btn" onclick="triggerAmpereChoice()" style="background: #9b59b6; margin-top: 5px;" data-en="🎩 Now you be Ampère">🎩 現在換你當安培</button>
         </div>
 
         <div id="s3-ampere-box" class="quiz-box" style="display: none; border-color: #ff4b2b; background: rgba(255,75,43,0.05);">
             <!-- 🆕 新增要求：多一個小提示「要把拇指當電流, 四指當磁場」 -->
-            <div class="quiz-title" style="color: #ff755a;">🧠 安培的歷史抉擇<br><span style="font-size:15px; color:#fff; font-weight:normal; display:block; margin-top:4px;">提示：要把拇指當電流，四指當磁場，要舉起右手還是左手呢？</span></div>
+            <div class="quiz-title" style="color: #ff755a;" data-en="🧠 Ampère's historic choice<br><span style='font-size:15px; color:#fff; font-weight:normal; display:block; margin-top:4px;'>Hint: if the thumb is the current and the four fingers are the magnetic field, should you raise your right or left hand?</span>">🧠 安培的歷史抉擇<br><span style="font-size:15px; color:#fff; font-weight:normal; display:block; margin-top:4px;">提示：要把拇指當電流，四指當磁場，要舉起右手還是左手呢？</span></div>
             <div class="quiz-options">
                 <!-- 🆕 移除手掌暗示符號 -->
-                <button id="s3-amp-left" class="quiz-opt-btn" onclick="checkAmpereHand('LEFT')">舉起左手</button>
-                <button id="s3-amp-right" class="quiz-opt-btn" onclick="checkAmpereHand('RIGHT')">舉起右手</button>
+                <button id="s3-amp-left" class="quiz-opt-btn" onclick="checkAmpereHand('LEFT')" data-en="Raise the left hand">舉起左手</button>
+                <button id="s3-amp-right" class="quiz-opt-btn" onclick="checkAmpereHand('RIGHT')" data-en="Raise the right hand">舉起右手</button>
             </div>
             <div id="s3-amp-feedback" class="quiz-feedback"></div>
         </div>
 
         <div id="s3-meaning-box" class="quiz-box" style="display: none; border-color: #3498db;">
-            <div class="quiz-title">🧠 核心深化：伸出右手後，大拇指與四指分別代表什麼？</div>
+            <div class="quiz-title" data-en="🧠 Go deeper: on your right hand, what do the thumb and the four fingers represent?">🧠 核心深化：伸出右手後，大拇指與四指分別代表什麼？</div>
             <div class="quiz-options" style="flex-direction: column; gap: 8px;">
                 <!-- 🆕 移除按讚手勢符號 -->
-                <button id="s3-mean-opt1" class="quiz-opt-btn" onclick="checkAmpereMeaning(1)" style="text-align:left; padding-left:15px;">大拇指代表電流，四指代表磁場</button>
-                <button id="s3-mean-opt2" class="quiz-opt-btn" onclick="checkAmpereMeaning(2)" style="text-align:left; padding-left:15px;">大拇指代表磁場，四指代表電流</button>
+                <button id="s3-mean-opt1" class="quiz-opt-btn" onclick="checkAmpereMeaning(1)" style="text-align:left; padding-left:15px;" data-en="Thumb: current; fingers: magnetic field">大拇指代表電流，四指代表磁場</button>
+                <button id="s3-mean-opt2" class="quiz-opt-btn" onclick="checkAmpereMeaning(2)" style="text-align:left; padding-left:15px;" data-en="Thumb: magnetic field; fingers: current">大拇指代表磁場，四指代表電流</button>
             </div>
             <div id="s3-meaning-feedback" class="quiz-feedback"></div>
         </div>
 
         <div class="step-btn-group">
-            <button id="step3-next-btn" class="step-btn" onclick="nextStep(4)" style="display: none; background: #e67e22;">解鎖：進入右手定則空間定錨 ➔</button>
-            <button id="step3-prev-btn" class="step-btn prev-btn" onclick="nextStep(2)">⬅️ 回上一步</button>
+            <button id="step3-next-btn" class="step-btn" onclick="nextStep(4)" style="display: none; background: #e67e22;" data-en="Unlock: the right-hand rule in space ➔">解鎖：進入右手定則空間定錨 ➔</button>
+            <button id="step3-prev-btn" class="step-btn prev-btn" onclick="nextStep(2)" data-en="⬅️ Back">⬅️ 回上一步</button>
         </div>
     </div>
 
     <div id="step4" class="step">
-        <div class="step-title">4. 規律定錨：右手定則</div>
-        <p>伸出右手跟著畫面比劃，建立雙向的空間連結！</p>
+        <div class="step-title" data-en="4. The rule: right-hand rule">4. 規律定錨：右手定則</div>
+        <p data-en="Hold out your right hand and follow the picture to link both current directions with the field in space!">伸出右手跟著畫面比劃，建立雙向的空間連結！</p>
         
         <div style="display: flex; gap: 8px; margin-bottom: 12px;">
-            <button id="step4-3d-btn" class="action-btn" onclick="step4Trigger3D()" style="margin:0; flex: 1; background: #27ae60; border-color: #2ecc71; text-align: center; padding-left: 0; font-size:14px; padding:10px;">📦 3D 模式</button>
-            <button id="step4-hand-btn" class="action-btn" onclick="toggleHand()" style="display: none; margin:0; flex: 1; background: #ff4b2b; border-color: #ff4b2b; text-align: center; padding-left: 0; font-size:14px; padding:10px;">👋 顯示右手模型</button>
+            <button id="step4-3d-btn" class="action-btn" onclick="step4Trigger3D()" style="margin:0; flex: 1; background: #27ae60; border-color: #2ecc71; text-align: center; padding-left: 0; font-size:14px; padding:10px;" data-en="📦 3D view">📦 3D 模式</button>
+            <button id="step4-hand-btn" class="action-btn" onclick="toggleHand()" style="display: none; margin:0; flex: 1; background: #ff4b2b; border-color: #ff4b2b; text-align: center; padding-left: 0; font-size:14px; padding:10px;" data-en="👋 Show right hand">👋 顯示右手模型</button>
         </div>
         
         <div id="step4-quiz-box" class="quiz-box">
-            <div id="s4-stage-header" class="quiz-title" style="border-bottom: 1px dashed rgba(241,196,15,0.4); padding-bottom:4px; margin-bottom:8px;">📊 定錨任務 A：【電流向上】實戰</div>
+            <div id="s4-stage-header" class="quiz-title" style="border-bottom: 1px dashed rgba(241,196,15,0.4); padding-bottom:4px; margin-bottom:8px;" data-en="📊 Practice A: [Current up]">📊 定錨任務 A：【電流向上】實戰</div>
             
             <!-- s4q1 -->
             <div id="s4-q1-area">
-                <div class="quiz-title">Q1：舉起右手，大拇指朝上（電流向上）。手指轉到導線【左側空間】時，指尖是指向你、還是刺入黑板？</div>
+                <div class="quiz-title" data-en="Q1: Raise your right hand with the thumb up (current up). When the fingers curl to the [left side] of the wire, do the fingertips point toward you or into the board?">Q1：舉起右手，大拇指朝上（電流向上）。手指轉到導線【左側空間】時，指尖是指向你、還是刺入黑板？</div>
                 <div class="quiz-options">
-                    <button id="s4-q1-opt1" class="quiz-opt-btn" onclick="checkStep4Q1(1)">靠近我 (射出)</button>
-                    <button id="s4-q1-opt2" class="quiz-opt-btn" onclick="checkStep4Q1(2)">遠離我 (刺入)</button>
+                    <button id="s4-q1-opt1" class="quiz-opt-btn" onclick="checkStep4Q1(1)" data-en="Toward me (out)">靠近我 (射出)</button>
+                    <button id="s4-q1-opt2" class="quiz-opt-btn" onclick="checkStep4Q1(2)" data-en="Away from me (in)">遠離我 (刺入)</button>
                 </div>
                 <div id="s4-q1-feedback" class="quiz-feedback"></div>
             </div>
 
             <!-- s4q2 -->
             <div id="s4-q2-area" style="display: none; margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 10px;">
-                <div class="quiz-title">Q2：將大拇指改為朝下（電流向下）。右手手指轉到導線【左側空間】時，指尖是指向你、還是刺入黑板？</div>
+                <div class="quiz-title" data-en="Q2: Now point the thumb down (current down). When the fingers of your right hand curl to the [left side] of the wire, do the fingertips point toward you or into the board?">Q2：將大拇指改為朝下（電流向下）。右手手指轉到導線【左側空間】時，指尖是指向你、還是刺入黑板？</div>
                 <div class="quiz-options">
-                    <button id="s4-q2-opt1" class="quiz-opt-btn" onclick="checkStep4Q2(1)">靠近我 (射出)</button>
-                    <button id="s4-q2-opt2" class="quiz-opt-btn" onclick="checkStep4Q2(2)">遠離我 (刺入)</button>
+                    <button id="s4-q2-opt1" class="quiz-opt-btn" onclick="checkStep4Q2(1)" data-en="Toward me (out)">靠近我 (射出)</button>
+                    <button id="s4-q2-opt2" class="quiz-opt-btn" onclick="checkStep4Q2(2)" data-en="Away from me (in)">遠離我 (刺入)</button>
                 </div>
                 <div id="s4-q2-feedback" class="quiz-feedback"></div>
             </div>
         </div>
 
-        <button id="step4-go-down-btn" class="step-btn" onclick="triggerStep4DownExplore()" style="display: none; background: #e67e22;">⚡ 進入「電流向下」的右手定錨</button>
+        <button id="step4-go-down-btn" class="step-btn" onclick="triggerStep4DownExplore()" style="display: none; background: #e67e22;" data-en="⚡ Try the right hand with current down">⚡ 進入「電流向下」的右手定錨</button>
 
         <div class="step-btn-group">
-            <button id="step4-next-btn" class="step-btn" onclick="nextStep(5)" style="display: none; background: #2ecc71;">下一步：實戰二維符號投放 ➔</button>
-            <button class="step-btn prev-btn" onclick="backToStep3From4()">⬅️ 回上一步</button>
+            <button id="step4-next-btn" class="step-btn" onclick="nextStep(5)" style="display: none; background: #2ecc71;" data-en="Next: place the 2D symbols ➔">下一步：實戰二維符號投放 ➔</button>
+            <button class="step-btn prev-btn" onclick="backToStep3From4()" data-en="⬅️ Back">⬅️ 回上一步</button>
         </div>
     </div>
 
     <div id="step5" class="step">
-        <div class="step-title">5. 符號引入與互動投放</div>
-        <p>利用經典的 2D 符號來代表箭頭的三維穿透：</p>
-        <ul><li><strong>⊙ (出紙面)</strong>：射向你。</li><li><strong>⊗ (入紙面)</strong>：刺入面。</li></ul>
+        <div class="step-title" data-en="5. Symbols: place them yourself">5. 符號引入與互動投放</div>
+        <p data-en="Use the standard 2D symbols for arrows pointing through the page in 3D:">利用經典的 2D 符號來代表箭頭的三維穿透：</p>
+        <ul data-en="<li><strong>⊙ (out of the page)</strong>: toward you.</li><li><strong>⊗ (into the page)</strong>: into the surface.</li>"><li><strong>⊙ (出紙面)</strong>：射向你。</li><li><strong>⊗ (入紙面)</strong>：刺入面。</li></ul>
         
         <div id="drag-sandbox">
-            <div id="s5-stage-title" style="font-weight: bold; color: #ff4b2b; font-size: 14px;">🎯 挑戰一：【電流向上】投放任務</div>
-            <div style="font-size: 13px; margin-top: 4px; color: #ddd; text-align: left;">先選取下方符號，再點擊中央與物理事實對齊的虛線感應區！</div>
+            <div id="s5-stage-title" style="font-weight: bold; color: #ff4b2b; font-size: 14px;" data-en="🎯 Challenge 1: [Current up] placement">🎯 挑戰一：【電流向上】投放任務</div>
+            <div style="font-size: 13px; margin-top: 4px; color: #ddd; text-align: left;" data-en="Pick a symbol below, then click the dashed zone in the center where it matches the physics!">先選取下方符號，再點擊中央與物理事實對齊的虛線感應區！</div>
             <div class="drag-pool">
                 <div class="click-token" id="tk-dot" onclick="selectToken('⊙')">⊙</div>
                 <div class="click-token" id="tk-x" onclick="selectToken('⊗')">⊗</div>
@@ -314,15 +366,22 @@
             <div id="drag-msg"></div>
         </div>
 
-        <button id="step5-go-down-btn" class="step-btn" onclick="triggerStep5DownExplore()" style="display: none; background: #e67e22; margin-top:10px;">⚡ 繼續挑戰：【電流向下】的符號投放</button>
+        <button id="step5-go-down-btn" class="step-btn" onclick="triggerStep5DownExplore()" style="display: none; background: #e67e22; margin-top:10px;" data-en="⚡ Next challenge: symbols for [Current down]">⚡ 繼續挑戰：【電流向下】的符號投放</button>
 
         <div class="step-btn-group">
-            <button id="step5-prev-btn" class="step-btn prev-btn" onclick="backToStep4()">⬅️ 回上一步</button>
-            <button class="step-btn reset-btn" onclick="resetSimulator()" style="margin-top: 5px;">🔄 重新探究流程</button>
+            <button id="step5-prev-btn" class="step-btn prev-btn" onclick="backToStep4()" data-en="⬅️ Back">⬅️ 回上一步</button>
+            <button class="step-btn reset-btn" onclick="resetSimulator()" style="margin-top: 5px;" data-en="🔄 Restart the inquiry">🔄 重新探究流程</button>
         </div>
     </div>
 </div>
 
+<script>
+if (isEn) {
+    document.documentElement.lang = 'en';
+    document.title = "Physics Inquiry Lab: Magnetic Effect of Current and Ampère's Right-Hand Rule";
+    document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset.en; });
+}
+</script>
 <script>
 let currentUp = true; 
 let showHand = false; 
@@ -344,11 +403,25 @@ let step2Stage = 'UP_Q1';
 let step4Stage = 'UP_Q1'; 
 const _sys_anchor_data = [0x4c, 0x57, 0x48, 0x5f, 0x50, 0x48, 0x59, 0x53, 0x5f, 0x32, 0x30, 0x32, 0x36];
 
+// 小螢幕版面：縮小場景畫布，讓導線中心落在按鈕與引導面板之間；致謝移到引導面板最後
+const phoneLayout = matchMedia('(max-width: 620px) and (min-height: 481px), (max-width: 900px) and (orientation: portrait)');
+const shortLayout = matchMedia('(max-height: 480px) and (orientation: landscape)');
+const sceneWidth = () => shortLayout.matches ? windowWidth * 0.6 + 134 : windowWidth;
+const sceneHeight = () => phoneLayout.matches ? windowHeight * 0.78 : windowHeight;
+// 小螢幕拉遠鏡頭：俯視讓整圈磁場落在面板之間；直立時正面讓兩側箭頭完整入鏡
+const camDist = mode => {
+    if (mode === 'TOP') return phoneLayout.matches || shortLayout.matches ? 760 : 380;
+    return phoneLayout.matches ? 550 * Math.max(1, sceneHeight() / sceneWidth() / 1.2) : 550;
+};
+const placeNotice = () => (phoneLayout.matches || shortLayout.matches ? document.getElementById('guide-panel') : document.body).append(document.getElementById('copyright-notice'));
+for (const q of [phoneLayout, shortLayout]) q.addEventListener('change', () => { placeNotice(); if (easycam) easycam.setDistance(camDist(viewMode), 300); });
+placeNotice();
+
 function setup() {
-    createCanvas(windowWidth, windowHeight, WEBGL);
+    createCanvas(sceneWidth(), sceneHeight(), WEBGL);
     easycam = createEasyCam({distance: 550}); 
     easycam.setRotation([1, 0, 0, 0], 0);
-    easycam.setDistance(550, 0);
+    easycam.setDistance(camDist('3D'), 0);
     document.oncontextmenu = () => false;
 
     let _logKey = _sys_anchor_data.map(x => String.fromCharCode(x)).join('');
@@ -424,7 +497,7 @@ function drawBFieldRing(pixelY, isUp) {
 function toggleHelperRings() {
     showHelperRings = !showHelperRings;
     
-    let btnText = showHelperRings ? "🔮 關閉同心圓模式" : "🔮 開啟同心圓模式";
+    let btnText = showHelperRings ? tr("🔮 關閉同心圓模式", "🔮 Hide concentric circles") : tr("🔮 開啟同心圓模式", "🔮 Show concentric circles");
     let bgCol = showHelperRings ? "#c0392b" : "#9b59b6";
     let borderCol = showHelperRings ? "#e74c3c" : "#8e44ad";
     
@@ -474,7 +547,7 @@ function checkStep1Quiz(ans) {
     if (ans === 'I') {
         document.getElementById('s1-opt-i').className = "quiz-opt-btn correct";
         document.getElementById('s1-opt-v').className = "quiz-opt-btn";
-        fd.innerHTML = "🎉 太棒了！"; fd.style.color = "#2ecc71";
+        fd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); fd.style.color = "#2ecc71";
         document.getElementById('step1-next-btn').style.display = "block";
         s1WrongCount = 0; 
     } else {
@@ -482,10 +555,10 @@ function checkStep1Quiz(ans) {
         document.getElementById('s1-opt-v').className = "quiz-opt-btn wrong";
         if (s1WrongCount >= 2) {
             let _tag = [0x4c, 0x2e, 0x57, 0x2e, 0x48, 0x2d, 0x32, 0x30, 0x32, 0x36].map(c => String.fromCharCode(c)).join('');
-            fd.innerHTML = `❌ 再想想喔！<br><span style="font-size:10px; color:#444; display:block; margin-top:6px; font-family:monospace; letter-spacing:0.5px;">Verification: ${_tag}</span>`;
+            fd.innerHTML = `${tr('❌ 再想想喔！', '❌ Think again!')}<br><span style="font-size:10px; color:#444; display:block; margin-top:6px; font-family:monospace; letter-spacing:0.5px;">Verification: ${_tag}</span>`;
             fd.style.color = "#e74c3c";
         } else {
-            fd.innerHTML = "❌ 再想想喔！"; fd.style.color = "#e74c3c";
+            fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); fd.style.color = "#e74c3c";
         }
     }
 }
@@ -496,11 +569,11 @@ function checkStep2Q1(choice) {
     document.getElementById('s2-q1-opt2').className = (choice===2)?"quiz-opt-btn correct":"quiz-opt-btn wrong";
     
     if(choice === 1) {
-        q1Fd.innerHTML = "🎉 太棒了！"; q1Fd.style.color="#2ecc71";
+        q1Fd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); q1Fd.style.color="#2ecc71";
         document.getElementById('s2-q2-area').style.display = "block";
         step2Stage = currentUp ? 'UP_Q2' : 'DOWN_Q2';
     } else {
-        q1Fd.innerHTML = "❌ 再想想喔！"; q1Fd.style.color="#e74c3c";
+        q1Fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); q1Fd.style.color="#e74c3c";
     }
 }
 
@@ -510,7 +583,7 @@ function checkStep2Q2(choice) {
     document.getElementById('s2-q2-opt2').className = (choice===2)?"quiz-opt-btn correct":"quiz-opt-btn wrong";
     
     if(choice === 1) {
-        q2Fd.innerHTML = "🎉 太棒了！"; q2Fd.style.color="#2ecc71";
+        q2Fd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); q2Fd.style.color="#2ecc71";
         if (currentUp) {
             document.getElementById('step2-go-down-btn').style.display = "block";
             step2Stage = 'DOWN_GUIDE';
@@ -519,7 +592,7 @@ function checkStep2Q2(choice) {
             step2Stage = 'FINISHED';
         }
     } else {
-        q2Fd.innerHTML = "❌ 再想想喔！"; q2Fd.style.color="#e74c3c";
+        q2Fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); q2Fd.style.color="#e74c3c";
     }
 }
 
@@ -527,7 +600,7 @@ function triggerStep2DownExplore() {
     document.getElementById('step2-go-down-btn').style.display = "none";
     switchTab(false); 
     step2Stage = 'DOWN_Q1';
-    document.getElementById('s2-stage-header').innerHTML = "📊 探究任務 B：【電流向下】觀察";
+    document.getElementById('s2-stage-header').innerHTML = tr("📊 探究任務 B：【電流向下】觀察", "📊 Task B: observe [Current down]");
     document.getElementById('s2-q1-opt1').className = "quiz-opt-btn";
     document.getElementById('s2-q1-opt2').className = "quiz-opt-btn";
     document.getElementById('s2-q2-opt1').className = "quiz-opt-btn";
@@ -544,11 +617,11 @@ function checkStep3Q1(choice) {
     document.getElementById('s3-q1-opt2').className = (choice===2)?(isRight?"quiz-opt-btn correct":"quiz-opt-btn wrong"):"quiz-opt-btn";
     
     if(isRight) {
-        q1Fd.innerHTML = `🎉 太棒了！`; q1Fd.style.color="#2ecc71";
+        q1Fd.innerHTML = tr(`🎉 太棒了！`, `🎉 Great!`); q1Fd.style.color="#2ecc71";
         document.getElementById('s3-q2-area').style.display = "block"; 
         step3Stage = currentUp ? 'UP_Q2' : 'DOWN_Q2';
     } else {
-        q1Fd.innerHTML = "❌ 再想想喔！"; q1Fd.style.color="#e74c3c";
+        q1Fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); q1Fd.style.color="#e74c3c";
     }
 }
 
@@ -559,7 +632,7 @@ function checkStep3Q2(choice) {
     document.getElementById('s3-q2-opt2').className = (choice===2)?(isRight?"quiz-opt-btn correct":"quiz-opt-btn wrong"):"quiz-opt-btn";
     
     if(isRight) {
-        q2Fd.innerHTML = `🎉 太棒了！`; q2Fd.style.color="#2ecc71";
+        q2Fd.innerHTML = tr(`🎉 太棒了！`, `🎉 Great!`); q2Fd.style.color="#2ecc71";
         if (currentUp) {
             document.getElementById('step3-go-down-btn').style.display = "block"; 
             step3Stage = 'DOWN_GUIDE';
@@ -569,7 +642,7 @@ function checkStep3Q2(choice) {
             step3Stage = 'AMP_GUIDE';
         }
     } else {
-        q2Fd.innerHTML = "❌ 再想想喔！"; q2Fd.style.color="#e74c3c";
+        q2Fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); q2Fd.style.color="#e74c3c";
     }
 }
 
@@ -577,7 +650,7 @@ function triggerStep3DownExplore() {
     document.getElementById('step3-go-down-btn').style.display = "none";
     switchTab(false); 
     step3Stage = 'DOWN_Q1';
-    document.getElementById('s3-stage-header').innerHTML = "📊 探究任務 B：【電流向下】觀察";
+    document.getElementById('s3-stage-header').innerHTML = tr("📊 探究任務 B：【電流向下】觀察", "📊 Task B: observe [Current down]");
     document.getElementById('s3-q1-opt1').className = "quiz-opt-btn";
     document.getElementById('s3-q1-opt2').className = "quiz-opt-btn";
     document.getElementById('s3-q2-opt1').className = "quiz-opt-btn";
@@ -598,7 +671,7 @@ function checkAmpereHand(hand) {
     if (hand === 'RIGHT') {
         document.getElementById('s3-amp-right').className = "quiz-opt-btn correct";
         document.getElementById('s3-amp-left').className = "quiz-opt-btn";
-        amFd.innerHTML = "🎉 太棒了！"; amFd.style.color = "#2ecc71";
+        amFd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); amFd.style.color = "#2ecc71";
         
         setTimeout(() => {
             document.getElementById('s3-ampere-box').style.display = "none";
@@ -606,7 +679,7 @@ function checkAmpereHand(hand) {
         }, 600);
     } else {
         document.getElementById('s3-amp-left').className = "quiz-opt-btn wrong";
-        amFd.innerHTML = "❌ 再想想喔！"; amFd.style.color = "#e74c3c";
+        amFd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); amFd.style.color = "#e74c3c";
     }
 }
 
@@ -615,11 +688,11 @@ function checkAmpereMeaning(choice) {
     if(choice === 1) {
         document.getElementById('s3-mean-opt1').className = "quiz-opt-btn correct";
         document.getElementById('s3-mean-opt2').className = "quiz-opt-btn";
-        fd.innerHTML = "🎉 太棒了！"; fd.style.color = "#2ecc71";
+        fd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); fd.style.color = "#2ecc71";
         document.getElementById('step3-next-btn').style.display = "block"; 
     } else {
         document.getElementById('s3-mean-opt2').className = "quiz-opt-btn wrong";
-        fd.innerHTML = "❌ 再想想喔！"; fd.style.color = "#e74c3c";
+        fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); fd.style.color = "#e74c3c";
     }
 }
 
@@ -629,11 +702,11 @@ function checkStep4Q1(choice) {
     document.getElementById('s4-q1-opt2').className = (choice===2)?"quiz-opt-btn correct":"quiz-opt-btn wrong";
     
     if(choice === 1) {
-        q1Fd.innerHTML = "🎉 太棒了！"; q1Fd.style.color="#2ecc71";
+        q1Fd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); q1Fd.style.color="#2ecc71";
         document.getElementById('step4-go-down-btn').style.display = "block"; 
         step4Stage = 'DOWN_GUIDE';
     } else {
-        q1Fd.innerHTML = "❌ 再想想喔！"; q1Fd.style.color="#e74c3c";
+        q1Fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); q1Fd.style.color="#e74c3c";
     }
 }
 
@@ -643,11 +716,11 @@ function checkStep4Q2(choice) {
     document.getElementById('s4-q2-opt2').className = (choice===2)?"quiz-opt-btn correct":"quiz-opt-btn wrong";
     
     if(choice === 2) {
-        q2Fd.innerHTML = "🎉 太棒了！"; q2Fd.style.color="#2ecc71";
+        q2Fd.innerHTML = tr("🎉 太棒了！", "🎉 Great!"); q2Fd.style.color="#2ecc71";
         document.getElementById('step4-next-btn').style.display = "block"; 
         step4Stage = 'FINISHED';
     } else {
-        q2Fd.innerHTML = "❌ 再想想喔！"; q2Fd.style.color="#e74c3c";
+        q2Fd.innerHTML = tr("❌ 再想想喔！", "❌ Think again!"); q2Fd.style.color="#e74c3c";
     }
 }
 
@@ -655,7 +728,7 @@ function triggerStep4DownExplore() {
     document.getElementById('step4-go-down-btn').style.display = "none";
     switchTab(false); 
     step4Stage = 'DOWN_Q2';
-    document.getElementById('s4-stage-header').innerHTML = "📊 定錨任務 B：【電流向下】實戰";
+    document.getElementById('s4-stage-header').innerHTML = tr("📊 定錨任務 B：【電流向下】實戰", "📊 Practice B: [Current down]");
     document.getElementById('s4-q2-area').style.display = "block";
 }
 
@@ -664,13 +737,13 @@ function selectToken(symbol) {
     selectedSymbol = symbol;
     document.getElementById('tk-dot').className = (symbol === '⊙') ? "click-token selected" : "click-token";
     document.getElementById('tk-x').className = (symbol === '⊗') ? "click-token selected" : "click-token";
-    document.getElementById('drag-msg').innerHTML = `已選取 【${symbol}】 符號，請點選虛線感應區投放！`;
+    document.getElementById('drag-msg').innerHTML = tr(`已選取 【${symbol}】 符號，請點選虛線感應區投放！`, `Selected ${symbol}. Click a dashed zone to place it!`);
 }
 
 function clickPlaceSymbol(zoneName) {
     if (currentStep !== 5 || step5Stage === 'FINISHED') return;
     let msgHtml = document.getElementById('drag-msg');
-    if (!selectedSymbol) { msgHtml.innerHTML = "⚠️ 請先點選下方的 ⊙ 或 ⊗ 符號！"; return; }
+    if (!selectedSymbol) { msgHtml.innerHTML = tr("⚠️ 請先點選下方的 ⊙ 或 ⊗ 符號！", "⚠️ Pick a ⊙ or ⊗ symbol below first!"); return; }
     
     let trueMat = { UP: { LEFT: '⊙', RIGHT: '⊗' }, DOWN: { LEFT: '⊗', RIGHT: '⊙' } };
     if (selectedSymbol === trueMat[currentUp?'UP':'DOWN'][zoneName]) {
@@ -679,15 +752,15 @@ function clickPlaceSymbol(zoneName) {
         if (zoneName === 'LEFT') leftPlacedSymbol = selectedSymbol;
         if (zoneName === 'RIGHT') rightPlacedSymbol = selectedSymbol;
         
-        msgHtml.innerHTML = `🎉【導線${zoneName==='LEFT'?'左':'右'}側】投放正確！`; msgHtml.style.color = "#2ecc71";
+        msgHtml.innerHTML = tr(`🎉【導線${zoneName==='LEFT'?'左':'右'}側】投放正確！`, `🎉 Correct on the ${zoneName==='LEFT'?'left':'right'} side of the wire!`); msgHtml.style.color = "#2ecc71";
         selectedSymbol = ''; document.getElementById('tk-dot').className = "click-token"; document.getElementById('tk-x').className = "click-token";
     } else {
-        msgHtml.innerHTML = `❌ 方向反囉！比比看右手，四指在該側空間是指向哪裡？`; msgHtml.style.color = "#e74c3c";
+        msgHtml.innerHTML = tr(`❌ 方向反囉！比比看右手，四指在該側空間是指向哪裡？`, `❌ Wrong way round! Use your right hand: which way do the fingers point on that side?`); msgHtml.style.color = "#e74c3c";
     }
     
     if (leftPlacedSymbol !== '' && rightPlacedSymbol !== '') {
         if (step5Stage === 'UP_PLAY') {
-            msgHtml.innerHTML = "🎉 電流向上投放完全正確！快點擊右側按鈕挑戰電流向下！";
+            msgHtml.innerHTML = tr("🎉 電流向上投放完全正確！快點擊下方按鈕挑戰電流向下！", "🎉 Current up: all correct! Click the button below to try current down!");
             document.getElementById('step5-go-down-btn').style.display = "block"; 
             step5Stage = 'DOWN_GUIDE';
         } else if (step5Stage === 'DOWN_PLAY') {
@@ -705,9 +778,9 @@ function triggerStep5DownExplore() {
     leftPlacedSymbol = ''; 
     rightPlacedSymbol = ''; 
     
-    document.getElementById('s5-stage-title').innerHTML = "🎯 挑戰二：【電流向下】投放任務";
-    document.getElementById('dz-left-content').innerHTML = `【 -X 軸 左側空間 】<br>點擊投放`;
-    document.getElementById('dz-right-content').innerHTML = `【 +X 軸 右側空間 】<br>點擊投放`;
+    document.getElementById('s5-stage-title').innerHTML = tr("🎯 挑戰二：【電流向下】投放任務", "🎯 Challenge 2: [Current down] placement");
+    document.getElementById('dz-left-content').innerHTML = tr(`【 -X 軸 左側空間 】<br>點擊投放`, `[ -X axis: left side ]<br>Click to place`);
+    document.getElementById('dz-right-content').innerHTML = tr(`【 +X 軸 右側空間 】<br>點擊投放`, `[ +X axis: right side ]<br>Click to place`);
     document.getElementById('drag-msg').innerHTML = "";
     document.getElementById('tk-dot').className = "click-token";
     document.getElementById('tk-x').className = "click-token";
@@ -723,11 +796,12 @@ function nextStep(n) {
     currentStep = n;
     document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
     document.getElementById('step' + n).classList.add('active');
+    document.getElementById('guide-panel').scrollTop = 0;
     if (n >= 2) document.getElementById('view-panel').style.display = "block";
     
     if (n === 2) {
         step2Stage = 'UP_Q1'; switchTab(true); showHelperRings = false;
-        document.getElementById('s2-stage-header').innerHTML = "📊 探究任務 A：【電流向上】觀察";
+        document.getElementById('s2-stage-header').innerHTML = tr("📊 探究任務 A：【電流向上】觀察", "📊 Task A: observe [Current up]");
         document.getElementById('s2-q2-area').style.display = "none";
         document.getElementById('step2-go-down-btn').style.display = "none";
         document.getElementById('step2-next-btn').style.display = "none";
@@ -748,10 +822,10 @@ function nextStep(n) {
         viewMode = 'FREE'; 
         step4Stage = 'UP_Q1'; switchTab(true); 
         document.getElementById('btn-hand').style.display = "block"; 
-        document.getElementById('btn-hand').innerText = "👋 顯示右手模型";
+        document.getElementById('btn-hand').innerText = tr("👋 顯示右手模型", "👋 Show right hand");
         document.getElementById('step4-3d-btn').style.display = "block";
         document.getElementById('step4-hand-btn').style.display = "none"; 
-        document.getElementById('s4-stage-header').innerHTML = "📊 定錨任務 A：【電流向上】實戰";
+        document.getElementById('s4-stage-header').innerHTML = tr("📊 定錨任務 A：【電流向上】實戰", "📊 Practice A: [Current up]");
         document.getElementById('s4-q1-opt1').className = "quiz-opt-btn"; document.getElementById('s4-q1-opt2').className = "quiz-opt-btn";
         document.getElementById('s4-q1-feedback').innerHTML = "";
         document.getElementById('s4-q2-area').style.display = "none";
@@ -764,10 +838,10 @@ function nextStep(n) {
     if (n === 5) {
         step5Stage = 'UP_PLAY'; switchTab(true);
         leftPlacedSymbol = ''; rightPlacedSymbol = '';
-        document.getElementById('s5-stage-title').innerHTML = "🎯 挑戰二：【電流向上】投放任務";
+        document.getElementById('s5-stage-title').innerHTML = tr("🎯 挑戰一：【電流向上】投放任務", "🎯 Challenge 1: [Current up] placement");
         document.getElementById('step5-go-down-btn').style.display = "none";
-        document.getElementById('dz-left-content').innerHTML = `【 -X 軸 左側空間 】<br>點擊投放`; 
-        document.getElementById('dz-right-content').innerHTML = `【 +X 軸 右側空間 】<br>點擊投放`;
+        document.getElementById('dz-left-content').innerHTML = tr(`【 -X 軸 左側空間 】<br>點擊投放`, `[ -X axis: left side ]<br>Click to place`); 
+        document.getElementById('dz-right-content').innerHTML = tr(`【 +X 軸 右側空間 】<br>點擊投放`, `[ +X axis: right side ]<br>Click to place`);
         document.getElementById('dz-left').style.display = "flex"; document.getElementById('dz-right').style.display = "flex"; setView('2D_BACK'); 
     } else {
         document.getElementById('dz-left').style.display = "none"; document.getElementById('dz-right').style.display = "none";
@@ -790,22 +864,22 @@ function switchTab(isUp) {
 // 修正：右手模型文字連動左側同步
 function toggleHand() {
     showHand = !showHand;
-    let txt = showHand ? "👋 隱藏右手模型" : "👋 顯示右手模型";
+    let txt = showHand ? tr("👋 隱藏右手模型", "👋 Hide right hand") : tr("👋 顯示右手模型", "👋 Show right hand");
     document.getElementById('btn-hand').innerText = txt;
     if(document.getElementById('step4-hand-btn')) document.getElementById('step4-hand-btn').innerText = txt;
 }
 
 function setView(mode) { 
     viewMode = mode; 
-    if (mode === '2D_BACK') { easycam.setRotation([1, 0, 0, 0], 500); easycam.setDistance(550, 500); }
-    if (mode === '3D') { easycam.setRotation([0.99, 0.13, 0, 0], 500); easycam.setDistance(550, 500); }
+    if (mode === '2D_BACK') { easycam.setRotation([1, 0, 0, 0], 500); easycam.setDistance(camDist(mode), 500); }
+    if (mode === '3D') { easycam.setRotation([0.99, 0.13, 0, 0], 500); easycam.setDistance(camDist(mode), 500); }
     if (mode === 'TOP') { 
-        easycam.setRotation([-0.707, 0.707, 0, 0], 500); easycam.setDistance(380, 500); 
+        easycam.setRotation([-0.707, 0.707, 0, 0], 500); easycam.setDistance(camDist(mode), 500); 
         if (currentStep === 3 && (step3Stage === 'UP_Q1' || step3Stage === 'UP_Q2')) document.getElementById('s3-quiz-area').style.display = "block";
     }
 }
 
-function applyViewLock() { if (viewMode === 'TOP') { easycam.setRotation([-0.707, 0.707, 0, 0], 10); easycam.setDistance(380, 10); } }
+function applyViewLock() { if (viewMode === 'TOP') { easycam.setRotation([-0.707, 0.707, 0, 0], 10); easycam.setDistance(camDist('TOP'), 10); } }
 
 function resetSimulator() {
     leftPlacedSymbol = ''; rightPlacedSymbol = ''; selectedSymbol = ''; step3Stage = 'UP_Q1'; step5Stage = 'UP_PLAY'; 
@@ -815,9 +889,9 @@ function resetSimulator() {
     document.getElementById('step1-next-btn').style.display = "none"; document.getElementById('s1-opt-v').className = "quiz-opt-btn"; document.getElementById('s1-opt-i').className = "quiz-opt-btn"; document.getElementById('s1-feedback').innerHTML = "";
     document.getElementById('s3-ampere-box').style.display = "none"; document.getElementById('s3-amp-left').className = "quiz-opt-btn"; document.getElementById('s3-amp-right').className = "quiz-opt-btn";
     
-    document.getElementById('btn-helper-rings').innerText = "🔮 開啟同心圓模式"; document.getElementById('btn-helper-rings').style.background = "#9b59b6";
-    document.getElementById('btn-left-rings').innerText = "🔮 開啟同心圓模式"; document.getElementById('btn-left-rings').style.background = "#6c5ce7";
-    document.getElementById('s2-stage-header').innerHTML = "📊 探究任務 A：【電流向上】觀察";
+    document.getElementById('btn-helper-rings').innerText = tr("🔮 開啟同心圓模式", "🔮 Show concentric circles"); document.getElementById('btn-helper-rings').style.background = "#9b59b6";
+    document.getElementById('btn-left-rings').innerText = tr("🔮 開啟同心圓模式", "🔮 Show concentric circles"); document.getElementById('btn-left-rings').style.background = "#6c5ce7";
+    document.getElementById('s2-stage-header').innerHTML = tr("📊 探究任務 A：【電流向上】觀察", "📊 Task A: observe [Current up]");
     document.getElementById('s2-q1-opt1').className = "quiz-opt-btn"; document.getElementById('s2-q1-opt2').className = "quiz-opt-btn";
     document.getElementById('s2-q2-opt1').className = "quiz-opt-btn"; document.getElementById('s2-q2-opt2').className = "quiz-opt-btn";
     document.getElementById('s2-q1-feedback').innerHTML = ""; document.getElementById('s2-q2-feedback').innerHTML = "";
@@ -831,7 +905,7 @@ function resetSimulator() {
     nextStep(1); setView('2D_BACK');
 }
 
-function windowResized() { resizeCanvas(windowWidth, windowHeight); if(fwCanvas) { fwCanvas.width = window.innerWidth; fwCanvas.height = window.innerHeight; } }
+function windowResized() { resizeCanvas(sceneWidth(), sceneHeight()); if(fwCanvas) { fwCanvas.width = window.innerWidth; fwCanvas.height = window.innerHeight; } }
 
 // ================= HTML5 Canvas 煙火動畫引擎 =================
 let fwCanvas, fwCtx, particles = [];

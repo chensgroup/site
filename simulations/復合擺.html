@@ -6,6 +6,12 @@
 <title>耦合擺：模態分解、正交性與能量</title>
 
 <script>
+  // ?lang=en 顯示英文，其餘顯示中文
+  const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+  const tr = (zh, en) => isEn ? en : zh;
+</script>
+
+<script>
 window.MathJax = {
   tex: {
     inlineMath: [['\\(', '\\)']],
@@ -14,7 +20,7 @@ window.MathJax = {
   svg: { fontCache: 'global' }
 };
 </script>
-<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<script defer src="lib/tex-svg.js"></script>
 
 <style>
 * { box-sizing: border-box; }
@@ -481,18 +487,18 @@ input[type="range"] { width: 100%; }
 <body>
 <div class="wrap">
   <h1>
-    耦合擺：從運動到「正交模態」
-    <button class="hint-btn" id="hintBtn" title="點我查看模態說明">?</button>
+    <span data-en="Coupled Pendulums: From Motion to “Orthogonal Modes”">耦合擺：從運動到「正交模態」</span>
+    <button class="hint-btn" id="hintBtn" title="點我查看模態說明" data-en-title="Click for an explanation of the modes">?</button>
   </h1>
 
   <div class="popup-overlay" id="popupOverlay">
     <div class="popup-card" id="popupCard">
       <button class="popup-close" id="popupClose">&times;</button>
-      <h3>正交模態分析</h3>
+      <h3 data-en="Orthogonal Mode Analysis">正交模態分析</h3>
 
       <div class="popup-two-col">
         <div class="popup-col">
-          <p>
+          <p data-en="For a symmetric system of two coupled pendulums, \(q_+\) (the in-phase mode component) and \(q_-\) (the out-of-phase mode component) describe the overall motion more clearly.">
             在對稱耦合雙擺系統中，使用 \(q_+\)（同相模態成分）和 \(q_-\)（反相模態成分）
             可以更清楚地描述雙擺的整體運動模式。
           </p>
@@ -505,30 +511,30 @@ input[type="range"] { width: 100%; }
           \]
           </p>
 
-          <p>
+          <p data-en="Here \(\theta_1\) and \(\theta_2\) are the angles of the two pendulums from the vertical.">
             其中，\(\theta_1\)、\(\theta_2\) 分別為兩個擺相對鉛直方向的角度。
           </p>
 
-          <p>
+          <p data-en="\(q_+\) is the in-phase component of the motion (both pendulums move in the same direction).&lt;br&gt; \(q_-\) is the out-of-phase component (the pendulums move in opposite directions).">
             \(q_+\) 代表雙擺的同相運動成分（兩個擺朝相同方向移動）。<br>
             \(q_-\) 代表反相運動成分（兩個擺朝相反方向移動）。
           </p>
 
-          <p>這兩種模態具有不同的自然頻率。</p>
+          <p data-en="The two modes have different natural frequencies.">這兩種模態具有不同的自然頻率。</p>
 
-          <p>
+          <p data-en="When \(\theta_1 \approx \theta_2\), \(q_+\) dominates → the pendulums swing in phase&lt;br&gt; When \(\theta_1 \approx -\theta_2\), \(q_-\) dominates → the pendulums swing out of phase">
             當 \(\theta_1 \approx \theta_2\) 時，\(q_+\) 主導 → 雙擺同相擺動<br>
             當 \(\theta_1 \approx -\theta_2\) 時，\(q_-\) 主導 → 雙擺反相擺動
           </p>
 
           <p>
-            可逆轉換關係：<br>
+            <span data-en="Inverse transformation:">可逆轉換關係：</span><br>
             \(\theta_1 = q_+ + q_-\)<br>
             \(\theta_2 = q_+ - q_-\)
           </p>
 
           <p>
-            繩長 \(L\) 改變基礎頻率：
+            <span data-en="The string length \(L\) changes the base frequency:">繩長 \(L\) 改變基礎頻率：</span>
             \[
             \omega_0=\sqrt{\frac{g}{L}}
             \]
@@ -537,27 +543,27 @@ input[type="range"] { width: 100%; }
 
         <div class="popup-col">
           <p>
-            同相模態頻率：
+            <span data-en="In-phase mode frequency:">同相模態頻率：</span>
             \[
             \omega_+ = \sqrt{\frac{g}{L}}
             \]
           </p>
 
           <p>
-            反相模態頻率：
+            <span data-en="Out-of-phase mode frequency:">反相模態頻率：</span>
             \[
             \omega_- = \sqrt{\frac{g}{L} + \frac{2k}{m}}
             \]
           </p>
 
           <p style="margin-top:18px;">
-            <span class="orangeText">同相模態 \(\mathbf v_+ = (1,1)\)</span><br>
-            兩個擺朝相同方向運動。
+            <span class="orangeText" data-en="In-phase mode \(\mathbf v_+ = (1,1)\)">同相模態 \(\mathbf v_+ = (1,1)\)</span><br>
+            <span data-en="Both pendulums move in the same direction.">兩個擺朝相同方向運動。</span>
           </p>
 
           <p>
-            <span class="purpleText">反相模態 \(\mathbf v_- = (1,-1)\)</span><br>
-            兩個擺朝相反方向運動。
+            <span class="purpleText" data-en="Out-of-phase mode \(\mathbf v_- = (1,-1)\)">反相模態 \(\mathbf v_- = (1,-1)\)</span><br>
+            <span data-en="The pendulums move in opposite directions.">兩個擺朝相反方向運動。</span>
           </p>
 
           <p style="margin-top:18px;">
@@ -566,17 +572,35 @@ input[type="range"] { width: 100%; }
             \]
           </p>
 
-          <p>
+          <p data-en="Any motion of the coupled pendulums can be seen as a superposition of these two special modes. The two modes are like two orthogonal basis vectors in a two-dimensional space.">
             任意耦合擺運動，都可以看成這兩個特殊運動模式的疊加。
             這兩個模式就像二維空間中的兩個正交基底。
           </p>
         </div>
       </div>
+
+      <p data-en="The formulas above are for equal masses, \(m_1=m_2=m\). For unequal masses the simulation uses the general form, in which the lighter pendulum swings more in the out-of-phase mode. The two modes are then orthogonal when weighted by mass. \(m_{\max}\) is the larger mass, and \(A_-\) is the amplitude of the lighter pendulum.">
+        以上公式適用於質量相同（\(m_1=m_2=m\)）的情形。質量不同時，模擬採用下列一般式：反相模態中，較輕的擺擺幅較大，兩個模態則以質量加權後正交。\(m_{\max}\) 為較大的質量，\(A_-\) 是較輕擺的振幅。
+      </p>
+      <p>
+        \[
+        \omega_- = \sqrt{\frac{g}{L} + k\left(\frac{1}{m_1}+\frac{1}{m_2}\right)}
+        \]
+        \[
+        \mathbf v_- = \frac{(m_2,\,-m_1)}{m_{\max}}
+        \]
+        \[
+        q_+ = \frac{m_1\theta_1+m_2\theta_2}{m_1+m_2}
+        \]
+        \[
+        q_- = \frac{m_{\max}(\theta_1-\theta_2)}{m_1+m_2}
+        \]
+      </p>
     </div>
   </div>
 
   <div class="top-grid">
-    <div class="intro">
+    <div class="intro" data-en="&lt;b&gt;Key idea:&lt;/b&gt;&lt;br&gt; The point of this simulation is not just to watch two pendulums move, but to see that &lt;b&gt;any motion of the coupled pendulums is a superposition of two special modes.&lt;/b&gt; These are the &lt;b&gt;in-phase mode&lt;/b&gt; and the &lt;b&gt;out-of-phase mode&lt;/b&gt;, which act like two orthogonal basis vectors in a two-dimensional space.">
       <b>模擬重點：</b><br>
       這個模擬的重點不是只看兩個擺在動，而是觀察：
       <b>任意耦合擺運動，都可以看成兩個特殊運動模式的疊加。</b>
@@ -584,7 +608,7 @@ input[type="range"] { width: 100%; }
       它們就像二維空間中的兩個正交基底。
     </div>
 
-    <div class="task">
+    <div class="task" data-en="&lt;b&gt;Student tasks:&lt;/b&gt;&lt;br&gt; 1. Press “In-phase” and check whether the two pendulums always move in the same direction.&lt;br&gt; 2. Press “Out-of-phase” and check whether they always move in opposite directions.&lt;br&gt; 3. Adjust \(A_+\), \(A_-\), the string length and the masses, and see how a general motion is built from the two modes.&lt;br&gt; 4. Think: why can these two modes serve as a “basis”?">
       <b>學生操作任務：</b><br>
       1. 按「同相模態」，觀察兩擺是否一直同方向運動。<br>
       2. 按「反相模態」，觀察兩擺是否一直反方向運動。<br>
@@ -598,7 +622,7 @@ input[type="range"] { width: 100%; }
       <canvas id="canvas" width="900" height="460"></canvas>
 
       <div class="main-info-outside">
-        <div class="main-title-outside">目前運動 = 同相模態 + 反相模態</div>
+        <div class="main-title-outside" data-en="Current motion = in-phase mode + out-of-phase mode">目前運動 = 同相模態 + 反相模態</div>
 
         <div class="main-info-grid">
           <div>
@@ -607,11 +631,11 @@ input[type="range"] { width: 100%; }
           </div>
 
           <div class="main-param-outside">
-  <span id="timeOutside">時間 t = --</span>
-  <span id="lengthOutside">繩長 L = --</span>
+  <span id="timeOutside" data-en="Time t = --">時間 t = --</span>
+  <span id="lengthOutside" data-en="Length L = --">繩長 L = --</span>
   <span id="massOutside">m₁ = --, m₂ = --</span>
-  <span id="hookeOutside">虎克常數 k = --</span>
-  <span id="dampingOutside">阻尼 b = --</span>
+  <span id="hookeOutside" data-en="Spring constant k = --">虎克常數 k = --</span>
+  <span id="dampingOutside" data-en="Damping b = --">阻尼 b = --</span>
   <span id="omegaOutside">ω<sub>+</sub> = --, ω<sub>-</sub> = -- rad/s</span>
 </div>
         </div>
@@ -620,25 +644,25 @@ input[type="range"] { width: 100%; }
       <!-- 文字在左、正方形圖在右 -->
       <div class="row-text-left-plot-right">
         <div class="card observation-card">
-          <h3>📖 觀察提示</h3>
-          <p><b>動態向量：模態座標</b></p>
-          <p>橫軸是 \(q_+\)，縱軸是 \(q_-\)，單位都是度（°）。</p>
-          <p>只開啟 \(A_+\) 時主要沿 \(q_+\) 軸；只開啟 \(A_-\) 時主要沿 \(q_-\) 軸。</p>
-          <p>兩個模態同時存在時，運動可視為 \((q_+,q_-)\) 平面中的向量變化。</p>
+          <h3 data-en="📖 What to look for">📖 觀察提示</h3>
+          <p data-en="&lt;b&gt;Moving vector: mode coordinates&lt;/b&gt;"><b>動態向量：模態座標</b></p>
+          <p data-en="The horizontal axis is \(q_+\) and the vertical axis is \(q_-\), both in degrees (°).">橫軸是 \(q_+\)，縱軸是 \(q_-\)，單位都是度（°）。</p>
+          <p data-en="With only \(A_+\) on, the motion is mainly along the \(q_+\) axis; with only \(A_-\) on, mainly along the \(q_-\) axis.">只開啟 \(A_+\) 時主要沿 \(q_+\) 軸；只開啟 \(A_-\) 時主要沿 \(q_-\) 軸。</p>
+          <p data-en="When both modes are present, the motion can be seen as a changing vector in the \((q_+,q_-)\) plane.">兩個模態同時存在時，運動可視為 \((q_+,q_-)\) 平面中的向量變化。</p>
           <hr style="border:none; border-top:1px solid #d9e3ec; margin:8px 0;">
-          <p><b>振幅 A 與模態座標 q 的關係：</b></p>
+          <p data-en="&lt;b&gt;Amplitude A and mode coordinate q:&lt;/b&gt;"><b>振幅 A 與模態座標 q 的關係：</b></p>
           <p>
             \(\displaystyle q_+(t) = A_+ \cos(\omega_+ t)\)<br>
             \(\displaystyle q_-(t) = A_- \cos(\omega_- t)\)
           </p>
-          <p>
+          <p data-en="\(A_+\) and \(A_-\) are amplitudes (the maximum angular displacements of the in-phase / out-of-phase modes).&lt;br&gt; \(q_+(t)\) and \(q_-(t)\) are the mode coordinates, which change with time.">
             \(A_+\)、\(A_-\) 是振幅（同相／反相模態的最大角位移）。<br>
             \(q_+(t)\)、\(q_-(t)\) 是隨時間變化的模態座標。
           </p>
         </div>
 
         <div class="card modal-vector-card">
-          <h3>⚡ 動態向量：模態座標（核心圖表）</h3>
+          <h3 data-en="⚡ Moving vector: mode coordinates (key plot)">⚡ 動態向量：模態座標（核心圖表）</h3>
           <div class="canvas-wrap">
             <canvas id="modalVectorCanvas" width="700" height="700"></canvas>
           </div>
@@ -648,9 +672,9 @@ input[type="range"] { width: 100%; }
       <div class="lower-info-row">
         <div class="left-bottom-stack">
           <div class="card angle-table-card">
-            <h3>目前角度分解</h3>
+            <h3 data-en="Current angle breakdown">目前角度分解</h3>
             <table>
-              <tr><th>量</th><th>數值</th></tr>
+              <tr><th data-en="Quantity">量</th><th data-en="Value">數值</th></tr>
               <tr><td>\(\theta_1\)</td><td id="theta1Cell">--</td></tr>
               <tr><td>\(\theta_2\)</td><td id="theta2Cell">--</td></tr>
               <tr><td>\(q_+ = \dfrac{\theta_1+\theta_2}{2}\)</td><td id="qPlusCell">--</td></tr>
@@ -659,7 +683,7 @@ input[type="range"] { width: 100%; }
           </div>
 
           <div class="card legend-card">
-            <div class="legend-title">時間函數圖標籤</div>
+            <div class="legend-title" data-en="Time graph legend">時間函數圖標籤</div>
             <div class="legend-left-bottom">
               <div class="legend-row">
                 <span class="l-theta1">\(\theta_1(t)\)</span>
@@ -674,7 +698,7 @@ input[type="range"] { width: 100%; }
         </div>
 
         <div class="card time-graph-card">
-          <h3>時間函數圖：角度與模態成分隨時間變化</h3>
+          <h3 data-en="Time graph: angles and mode components vs. time">時間函數圖：角度與模態成分隨時間變化</h3>
           <canvas id="historyCanvas" width="820" height="600"></canvas>
         </div>
       </div>
@@ -682,85 +706,96 @@ input[type="range"] { width: 100%; }
 
     <div class="panel">
       <div class="button-row">
-        <button class="blue" id="playBtn">暫停</button>
-        <button class="gray" id="resetBtn">重置時間</button>
-        <button class="orange" id="symBtn">同相模態</button>
-        <button class="purple" id="antiBtn">反相模態</button>
-        <button class="green" id="mixBtn">混合運動</button>
+        <button class="blue" id="playBtn" data-en="Pause">暫停</button>
+        <button class="gray" id="resetBtn" data-en="Reset Time">重置時間</button>
+        <button class="orange" id="symBtn" data-en="In-phase">同相模態</button>
+        <button class="purple" id="antiBtn" data-en="Out-of-phase">反相模態</button>
+        <button class="green" id="mixBtn" data-en="Mixed">混合運動</button>
       </div>
 
       <div class="control">
-        <label>同相模態振幅 \(A_+\)</label>
-        <input type="range" id="ampPlus" min="-50" max="50" value="18">
+        <label data-en="In-phase amplitude \(A_+\)">同相模態振幅 \(A_+\)</label>
+        <input type="range" id="ampPlus" aria-label="同相模態振幅 A₊" data-en-aria-label="In-phase amplitude A₊" min="-50" max="50" value="18">
         <div class="value" id="ampPlusVal">18°</div>
       </div>
 
       <div class="control">
-        <label>反相模態振幅 \(A_-\)</label>
-        <input type="range" id="ampMinus" min="-50" max="50" value="10">
+        <label data-en="Out-of-phase amplitude \(A_-\)">反相模態振幅 \(A_-\)</label>
+        <input type="range" id="ampMinus" aria-label="反相模態振幅 A₋" data-en-aria-label="Out-of-phase amplitude A₋" min="-50" max="50" value="10">
         <div class="value" id="ampMinusVal">10°</div>
       </div>
 
       <div class="control">
-        <label>繩長 \(L\)</label>
-        <input type="range" id="lengthSlider" min="10" max="100" value="50" step="1">
+        <label data-en="String length \(L\)">繩長 \(L\)</label>
+        <input type="range" id="lengthSlider" aria-label="繩長 L" data-en-aria-label="String length L" min="10" max="100" value="50" step="1">
         <div class="value" id="lengthVal">50 cm</div>
       </div>
 
       <div class="control">
-        <label>質量 \(m_1\) (擺1)、\(m_2\) (擺2)</label>
+        <label data-en="Masses \(m_1\) (pendulum 1), \(m_2\) (pendulum 2)">質量 \(m_1\) (擺1)、\(m_2\) (擺2)</label>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
           <div>
             <div style="margin-bottom:3px;">\(m_1\) (g)</div>
-            <input type="range" id="mass1Slider" min="100" max="1000" value="500" step="50">
+            <input type="range" id="mass1Slider" aria-label="質量 m₁（擺 1）" data-en-aria-label="Mass m₁ (pendulum 1)" min="100" max="1000" value="500" step="50">
             <div class="value" id="mass1Val">500 g</div>
           </div>
           <div>
             <div style="margin-bottom:3px;">\(m_2\) (g)</div>
-            <input type="range" id="mass2Slider" min="100" max="1000" value="500" step="50">
+            <input type="range" id="mass2Slider" aria-label="質量 m₂（擺 2）" data-en-aria-label="Mass m₂ (pendulum 2)" min="100" max="1000" value="500" step="50">
             <div class="value" id="mass2Val">500 g</div>
           </div>
         </div>
       </div>
 
       <div class="control">
-        <label>虎克常數 \(k\)</label>
-        <input type="range" id="coupling" min="0" max="100" value="35">
-        <div class="value" id="couplingVal">0.35</div>
+        <label data-en="Spring constant \(k\)">虎克常數 \(k\)</label>
+        <input type="range" id="coupling" aria-label="虎克常數 k" data-en-aria-label="Spring constant k" min="0" max="100" value="35">
+        <div class="value" id="couplingVal">3.50 N/m</div>
       </div>
 
       <div class="control">
-        <label>阻尼 \(b\)</label>
-        <input type="range" id="damping" min="0" max="50" value="0">
+        <label data-en="Damping \(b\)">阻尼 \(b\)</label>
+        <input type="range" id="damping" aria-label="阻尼 b" data-en-aria-label="Damping b" min="0" max="50" value="0">
         <div class="value" id="dampingVal">0.00</div>
       </div>
 
       <div class="control">
-        <label>動畫速度</label>
-        <input type="range" id="speed" min="10" max="150" value="55">
-        <div class="value" id="speedVal">0.55 倍</div>
+        <label data-en="Animation speed">動畫速度</label>
+        <input type="range" id="speed" aria-label="動畫速度" data-en-aria-label="Animation speed" min="10" max="150" value="55">
+        <div class="value" id="speedVal" data-en="0.55×">0.55 倍</div>
       </div>
 
       <div class="card side-energy-card">
-        <h3>能量圖：動能、重力位能、彈力位能與總能</h3>
+        <h3 data-en="Energy graph: kinetic, gravitational, elastic and total energy">能量圖：動能、重力位能、彈力位能與總能</h3>
 
         <canvas id="energyCanvas" width="560" height="430"></canvas>
 
         <div class="energy-legend-bottom">
-          <span class="energy-item kinetic-line">動能 \(K(t)\)</span>
-          <span class="energy-item gravity-line">重力位能 \(U_g(t)\)</span>
-          <span class="energy-item spring-line">彈力位能 \(U_s(t)\)</span>
-          <span class="energy-item potential-line">總位能 \(U(t)=U_g+U_s\)</span>
-          <span class="energy-item total-line">總能 \(E(t)=K+U\)</span>
+          <span class="energy-item kinetic-line" data-en="Kinetic \(K(t)\)">動能 \(K(t)\)</span>
+          <span class="energy-item gravity-line" data-en="Gravitational PE \(U_g(t)\)">重力位能 \(U_g(t)\)</span>
+          <span class="energy-item spring-line" data-en="Elastic PE \(U_s(t)\)">彈力位能 \(U_s(t)\)</span>
+          <span class="energy-item potential-line" data-en="Total PE \(U(t)=U_g+U_s\)">總位能 \(U(t)=U_g+U_s\)</span>
+          <span class="energy-item total-line" data-en="Total \(E(t)=K+U\)">總能 \(E(t)=K+U\)</span>
         </div>
 
-        <p class="energy-note">
+        <p class="energy-note" data-en="Energy coefficients have been corrected: when \(b=0\), the black total-energy curve \(E\) stays approximately level.">
           已修正能量係數：當 \(b=0\) 時，黑色總能 \(E\) 會近似保持水平。
         </p>
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  if (isEn) {
+    document.documentElement.lang = 'en';
+    document.title = 'Coupled Pendulums: Normal Modes, Orthogonality and Energy';
+    document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset.en; });
+    for (const a of ['title', 'placeholder', 'aria-label']) {
+      document.querySelectorAll(`[data-en-${a}]`).forEach(el => el.setAttribute(a, el.getAttribute(`data-en-${a}`)));
+    }
+  }
+</script>
 
 <script>
 // ===== 彈窗控制 =====
@@ -809,13 +844,14 @@ let Aminus = 10 * Math.PI / 180;
 let pendulumLength = 0.50;
 let m1 = 0.50;
 let m2 = 0.50;
-let coupling = 0.35;
+let springK = 3.5; // 虎克常數 k (N/m)
 let damping = 0.00;
 let speed = 0.55;
 
 const g = 9.8;
 const historyMax = 560;
 let history = [];
+let historyDue = 1;    // 還要補記幾筆曲線資料（每 1/60 秒一筆，與螢幕更新率無關）
 
 const playBtn = document.getElementById("playBtn");
 const resetBtn = document.getElementById("resetBtn");
@@ -872,9 +908,9 @@ function updateSliderTexts() {
   lengthVal.textContent = `${Math.round(pendulumLength * 100)} cm`;
   mass1Val.textContent = `${Math.round(m1 * 1000)} g`;
   mass2Val.textContent = `${Math.round(m2 * 1000)} g`;
-  couplingVal.textContent = (couplingSlider.value / 100).toFixed(2);
+  couplingVal.textContent = `${springK.toFixed(2)} N/m`;
   dampingVal.textContent = (dampingSlider.value / 100).toFixed(2);
-  speedVal.textContent = (speedSlider.value / 100).toFixed(2) + " 倍";
+  speedVal.textContent = (speedSlider.value / 100).toFixed(2) + tr(" 倍", "×");
 }
 
 function setValuesFromSliders() {
@@ -883,7 +919,7 @@ function setValuesFromSliders() {
   pendulumLength = Number(lengthSlider.value) / 100;
   m1 = Number(mass1Slider.value) / 1000;
   m2 = Number(mass2Slider.value) / 1000;
-  coupling = Number(couplingSlider.value) / 100;
+  springK = Number(couplingSlider.value) / 10;
   damping = Number(dampingSlider.value) / 100;
   speed = Number(speedSlider.value) / 100;
   updateSliderTexts();
@@ -891,6 +927,7 @@ function setValuesFromSliders() {
 
 function clearHistory() {
   history = [];
+  historyDue = 1;
 }
 
 function setPreset(type) {
@@ -912,7 +949,7 @@ function setPreset(type) {
 
 playBtn.onclick = () => {
   running = !running;
-  playBtn.textContent = running ? "暫停" : "繼續";
+  playBtn.textContent = running ? tr("暫停", "Pause") : tr("繼續", "Resume");
 };
 
 resetBtn.onclick = () => {
@@ -968,59 +1005,56 @@ dampingSlider.oninput = () => {
 
 speedSlider.oninput = setValuesFromSliders;
 
+// 彈簧接在兩擺錘之間，質量可以不同：
+//   ω₊² = g/L，v₊ = (1, 1)
+//   ω₋² = g/L + k(1/m₁ + 1/m₂)，v₋ = (s₁, −s₂) = (m₂, −m₁)/max(m₁, m₂)，A₋ 即較輕擺的振幅
+// m₁ = m₂ 時 v₋ = (1, −1)，ω₋² = g/L + 2k/m
+function getModes() {
+  const mMax = Math.max(m1, m2);
+  return {
+    wPlus: getOmega0(),
+    wMinus: Math.sqrt(g / pendulumLength + springK / m1 + springK / m2),
+    s1: m2 / mMax,
+    s2: m1 / mMax
+  };
+}
+
 function getState(time) {
-  const omega0 = getOmega0();
-  const wPlus = omega0;
-  const wMinus = omega0 * Math.sqrt(1 + 2 * coupling);
+  const { wPlus, wMinus, s1, s2 } = getModes();
   const envelope = Math.exp(-damping * time);
 
   const qPlus = Aplus * envelope * Math.cos(wPlus * time);
   const qMinus = Aminus * envelope * Math.cos(wMinus * time);
 
-  const theta1 = qPlus + qMinus;
-  const theta2 = qPlus - qMinus;
+  const theta1 = qPlus + s1 * qMinus;
+  const theta2 = qPlus - s2 * qMinus;
 
   return { theta1, theta2, qPlus, qMinus, wPlus, wMinus };
 }
 
 function computeEnergy(time) {
-  const omega0 = getOmega0();
-  const wPlus = omega0;
-  const wMinus = omega0 * Math.sqrt(1 + 2 * coupling);
-
-  const cosP = Math.cos(wPlus * time);
-  const sinP = Math.sin(wPlus * time);
-  const cosM = Math.cos(wMinus * time);
-  const sinM = Math.sin(wMinus * time);
-
+  const { wPlus, wMinus, s1, s2 } = getModes();
+  const L = pendulumLength;
   const decay = Math.exp(-2 * damping * time);
 
-  const qPlusIdeal = Aplus * cosP;
-  const qMinusIdeal = Aminus * cosM;
+  const qPlus = Aplus * Math.cos(wPlus * time);
+  const qMinus = Aminus * Math.cos(wMinus * time);
+  const qPlusDot = -Aplus * wPlus * Math.sin(wPlus * time);
+  const qMinusDot = -Aminus * wMinus * Math.sin(wMinus * time);
 
-  const qPlusDotIdeal = -Aplus * wPlus * sinP;
-  const qMinusDotIdeal = -Aminus * wMinus * sinM;
+  const theta1 = qPlus + s1 * qMinus;
+  const theta2 = qPlus - s2 * qMinus;
+  const theta1Dot = qPlusDot + s1 * qMinusDot;
+  const theta2Dot = qPlusDot - s2 * qMinusDot;
 
   const kinetic =
-    decay *
-    m1 * pendulumLength * pendulumLength *
-    (
-      qPlusDotIdeal * qPlusDotIdeal +
-      qMinusDotIdeal * qMinusDotIdeal
-    );
+    decay * 0.5 * L * L * (m1 * theta1Dot * theta1Dot + m2 * theta2Dot * theta2Dot);
 
   const gravityPotential =
-    decay *
-    m1 * g * pendulumLength *
-    (
-      qPlusIdeal * qPlusIdeal +
-      qMinusIdeal * qMinusIdeal
-    );
+    decay * 0.5 * g * L * (m1 * theta1 * theta1 + m2 * theta2 * theta2);
 
   const springPotential =
-    decay *
-    2 * m1 * g * pendulumLength * coupling *
-    qMinusIdeal * qMinusIdeal;
+    decay * 0.5 * springK * L * L * (theta1 - theta2) * (theta1 - theta2);
 
   const potential = gravityPotential + springPotential;
   const total = kinetic + potential;
@@ -1153,8 +1187,8 @@ function drawMain(state) {
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#1c2833";
   ctx.font = "bold 24px Arial";
-  ctx.fillText("擺 1", pivot1X, barY - 8);
-  ctx.fillText("擺 2", pivot2X, barY - 8);
+  ctx.fillText(tr("擺 1", "Pendulum 1"), pivot1X, barY - 8);
+  ctx.fillText(tr("擺 2", "Pendulum 2"), pivot2X, barY - 8);
 }
 
 function drawModalVector(state) {
@@ -1343,12 +1377,12 @@ function drawHistoryGraph() {
   hctx.fillStyle = "#1c2833";
   hctx.font = "bold 26px Arial";
   hctx.textAlign = "center";
-  hctx.fillText("時間 t (s)", padL + plotW / 2, H - 20);
+  hctx.fillText(tr("時間 t (s)", "Time t (s)"), padL + plotW / 2, H - 20);
 
   hctx.save();
   hctx.translate(40, padT + plotH / 2);
   hctx.rotate(-Math.PI / 2);
-  hctx.fillText("角度 (度)", 0, 0);
+  hctx.fillText(tr("角度 (度)", "Angle (deg)"), 0, 0);
   hctx.restore();
 
   function yMap(rad) {
@@ -1372,10 +1406,16 @@ function drawHistoryGraph() {
     hctx.stroke();
   }
 
+  hctx.save();
+  hctx.beginPath();
+  hctx.rect(padL, padT, plotW, plotH);
+  hctx.clip(); // 角度可能超過 ±90°，曲線不畫出圖框
+
   // θ1: 綠色虛線、θ2: 紫色虛線、q+: 橘色實線、q-: 藍色實線
   drawLine("theta1", "#27ae60", true);     /* θ1: 綠色虛線 */
   drawLine("theta2", "#8e44ad", true);     /* θ2: 紫色虛線 */
   drawLine("qPlus",  "#e67e22", false);    /* q+: 橘色實線 */
+  hctx.restore();
   drawLine("qMinus", "#2f80ed", false);    /* q-: 藍色實線 */
 }
 
@@ -1399,7 +1439,7 @@ function drawEnergyGraph() {
     ectx.fillStyle = "#263238";
     ectx.font = "bold 20px Arial";
     ectx.textAlign = "left";
-    ectx.fillText("等待能量資料...", padL + 20, padT + 42);
+    ectx.fillText(tr("等待能量資料...", "Waiting for energy data..."), padL + 20, padT + 42);
     return;
   }
 
@@ -1468,12 +1508,12 @@ function drawEnergyGraph() {
   ectx.fillStyle = "#1c2833";
   ectx.font = "bold 22px Arial";
   ectx.textAlign = "center";
-  ectx.fillText("時間 t (s)", padL + plotW / 2, H - 22);
+  ectx.fillText(tr("時間 t (s)", "Time t (s)"), padL + plotW / 2, H - 22);
 
   ectx.save();
   ectx.translate(32, padT + plotH / 2);
   ectx.rotate(-Math.PI / 2);
-  ectx.fillText("能量 (J)", 0, 0);
+  ectx.fillText(tr("能量 (J)", "Energy (J)"), 0, 0);
   ectx.restore();
 }
 
@@ -1489,45 +1529,90 @@ function updateMainOutsideInfo(state) {
   qMinusOutside.innerHTML = `q<sub>-</sub> = ${radToDeg(state.qMinus).toFixed(1)}°`;
 
   // 每個欄位用 padEnd 補到固定長度 + 多空一個
-  timeOutside.textContent = `時間 t = ${t.toFixed(1).padStart(4)} s `;
-  lengthOutside.textContent = `繩長 L = ${Math.round(pendulumLength * 100).toString().padStart(3)} cm `;
+  timeOutside.textContent = `${tr('時間 t', 'Time t')} = ${t.toFixed(1).padStart(4)} s `;
+  lengthOutside.textContent = `${tr('繩長 L', 'Length L')} = ${Math.round(pendulumLength * 100).toString().padStart(3)} cm `;
   massOutside.textContent = `m₁ = ${Math.round(m1 * 1000).toString().padStart(4)} g, m₂ = ${Math.round(m2 * 1000).toString().padStart(4)} g `;
-  hookeOutside.textContent = `虎克常數 k = ${(coupling * 10).toFixed(2).padStart(5)} N/m `;
-  dampingOutside.textContent = `阻尼 b = ${damping.toFixed(2).padStart(5)} `;
+  hookeOutside.textContent = `${tr('虎克常數 k', 'Spring constant k')} = ${springK.toFixed(2).padStart(5)} N/m `;
+  dampingOutside.textContent = `${tr('阻尼 b', 'Damping b')} = ${damping.toFixed(2).padStart(5)} `;
   omegaOutside.innerHTML = `ω<sub>+</sub> = ${state.wPlus.toFixed(2).padStart(5)}, ω<sub>-</sub> = ${state.wMinus.toFixed(2).padStart(5)} rad/s `;
 }
 
-function loop() {
-  const state = getState(t);
-  const energy = computeEnergy(t);
+let frameQueued = false;
+let frameNo = 0;
 
-  drawMain(state);
-  drawModalVector(state);
-  drawHistoryGraph();
-  drawEnergyGraph();
-  updateTable(state);
-  updateMainOutsideInfo(state);
+// 記住捲到畫面外的畫布，播放時不必重畫
+const offScreen = new Set();
+const screenWatcher = new IntersectionObserver(entries => {
+  entries.forEach(e => e.isIntersecting ? offScreen.delete(e.target) : offScreen.add(e.target));
+  invalidate();
+}, { rootMargin: "100px" });
 
+// 有變化時才排下一格（同時最多一格）
+function invalidate() {
+  if (frameQueued) return;
+  frameQueued = true;
+  requestAnimationFrame(loop);
+}
+
+function recordHistory(at) {
+  const state = getState(at);
+  const energy = computeEnergy(at);
+  history.push({
+    t: at,
+    theta1: state.theta1,
+    theta2: state.theta2,
+    qPlus: state.qPlus,
+    qMinus: state.qMinus,
+    kinetic: energy.kinetic,
+    gravityPotential: energy.gravityPotential,
+    springPotential: energy.springPotential,
+    potential: energy.potential,
+    total: energy.total
+  });
+  if (history.length > historyMax) history.shift();
+}
+
+let lastFrame = 0;     // 上一格的時間 (ms)；0 表示剛開始或剛從暫停恢復
+
+function loop(now) {
+  frameQueued = false;
+
+  // 依實際經過的時間前進，任何螢幕更新率下速度都相同（steps：相當於幾個 1/60 秒）
   if (running) {
-    history.push({
-      t,
-      theta1: state.theta1,
-      theta2: state.theta2,
-      qPlus: state.qPlus,
-      qMinus: state.qMinus,
-      kinetic: energy.kinetic,
-      gravityPotential: energy.gravityPotential,
-      springPotential: energy.springPotential,
-      potential: energy.potential,
-      total: energy.total
-    });
+    const steps = lastFrame && now ? Math.min(Math.max(now - lastFrame, 0), 100) * 0.06 : 0;
+    t += 0.006 * speed * steps;
+    historyDue += steps;
+    while (historyDue >= 0.99) {
+      historyDue -= 1;
+      recordHistory(Math.max(0, t - Math.max(0, historyDue) * 0.006 * speed));
+    }
+  }
+  lastFrame = running && now ? now : 0;
 
-    if (history.length > historyMax) history.shift();
+  const state = getState(t);
 
-    t += 0.006 * speed;
+  // 播放時只重畫看得到的畫布；兩張曲線圖輪流每兩格畫一次，數字每 6 格更新一次。
+  // 暫停時全部重畫，確保畫面與數字是最新狀態。
+  frameNo++;
+  const due = (cv, every = 1, turn = 0) => !running || (!offScreen.has(cv) && frameNo % every === turn);
+
+  if (due(canvas)) drawMain(state);
+  if (due(modalVectorCanvas)) drawModalVector(state);
+  if (due(historyCanvas, 2, 0)) drawHistoryGraph();
+  if (due(energyCanvas, 2, 1)) drawEnergyGraph();
+  if (due(null, 6)) {
+    updateTable(state);
+    updateMainOutsideInfo(state);
   }
 
-  requestAnimationFrame(loop);
+  if (running) invalidate();   // 暫停時畫完這格就停
+}
+
+// 掛在 document（冒泡階段），會在各控制項自己的處理函式之後執行
+for (const type of ["input", "change", "click"]) document.addEventListener(type, invalidate);
+for (const c of [canvas, modalVectorCanvas, historyCanvas, energyCanvas]) {
+  c.addEventListener("contextrestored", invalidate);   // 瀏覽器回收畫布後需要重畫
+  screenWatcher.observe(c);
 }
 
 setValuesFromSliders();

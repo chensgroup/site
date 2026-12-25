@@ -44,5 +44,17 @@
     "title_en": "Projectile Motion Challenge",
     "file": "斜拋運動砲台命中挑戰_0622.html",
     "thumbnail": "projectile.avif"
+  },
+  {
+    "title_zh": "水波雙狹縫干涉：俯視水波槽",
+    "title_en": "Double-Slit Interference: Ripple Tank",
+    "file": "double_slit_topdown.html",
+    "thumbnail": "double_slit_topdown.avif"
+  },
+  {
+    "title_zh": "水波雙狹縫干涉：平行視角與光屏",
+    "title_en": "Double-Slit Interference: Parallel View & Screen",
+    "file": "double_slit_parallel.html",
+    "thumbnail": "double_slit_parallel.avif"
   }
 ]

@@ -30,7 +30,28 @@
         "Newton's Laws of Motion",
         "Periodic Motion",
         "Universal Gravitation"
-      ]
+      ],
+      "links": {
+        "平面運動": [
+          {
+            "title_zh": "斜拋運動砲台命中挑戰",
+            "title_en": "Projectile Motion Challenge",
+            "url": "simulations/斜拋運動砲台命中挑戰_0622.html"
+          }
+        ],
+        "週期性運動": [
+          {
+            "title_zh": "簡諧運動",
+            "title_en": "Simple Harmonic Motion",
+            "url": "simulations/SHM_lab_v3.html"
+          },
+          {
+            "title_zh": "耦合擺",
+            "title_en": "Coupled Pendulum",
+            "url": "simulations/復合擺.html"
+          }
+        ]
+      }
     },
     {
       "name_zh": "力學二、熱學",
@@ -66,7 +87,26 @@
         "Sound Propagation & Resonance",
         "Geometric Optics (Reflection, Refraction, Lens)",
         "Physical Optics (Wave Theory, Interference, Diffraction)"
-      ]
+      ],
+      "links": {
+        "物理光學(波動說、干涉、繞射)": [
+          {
+            "title_zh": "水波雙狹縫干涉：俯視水波槽",
+            "title_en": "Double-Slit Interference: Ripple Tank",
+            "url": "simulations/double_slit_topdown.html"
+          },
+          {
+            "title_zh": "水波雙狹縫干涉：平行視角與光屏",
+            "title_en": "Double-Slit Interference: Parallel View & Screen",
+            "url": "simulations/double_slit_parallel.html"
+          },
+          {
+            "title_zh": "布魯斯特角與偏振光",
+            "title_en": "Brewster's Angle & Polarization",
+            "url": "simulations/布魯斯特角+偏振光 - I-HSIEN CHEN.html"
+          }
+        ]
+      }
     },
     {
       "name_zh": "電磁現象一",
@@ -84,7 +124,16 @@
         "Magnetic Effects of Electric Current",
         "Motion of Charged Particles & Lorentz Force",
         "Electromagnetic Induction & Lenz's Law"
-      ]
+      ],
+      "links": {
+        "電流磁效應、導線在磁場中受力": [
+          {
+            "title_zh": "安培右手定則",
+            "title_en": "Right-Hand Rule",
+            "url": "simulations/右手定則_定稿版.html"
+          }
+        ]
+      }
     },
     {
       "name_zh": "電磁現象二、量子現象",

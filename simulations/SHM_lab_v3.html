@@ -5,6 +5,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>口袋裡的物理實驗室 - 簡諧運動投影與匹配</title>
+    <script>
+      // ?lang=en 顯示英文，其餘顯示中文
+      const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+      const tr = (zh, en) => isEn ? en : zh;
+    </script>
     <style>
         :root {
             /* Modern Theme */
@@ -73,6 +78,11 @@
             height: 100%;
             overflow: hidden;
             min-height: 500px;
+        }
+
+        /* 控制板與動畫的外框：桌面版不影響排版，手機版讓動畫固定在上方 */
+        .lab {
+            display: contents;
         }
 
         h1,
@@ -378,6 +388,43 @@
             }
         }
 
+        /* 手機直向：動畫固定在上方，調整滑桿時仍看得到 */
+        @media screen and (max-width: 768px) {
+            .lab {
+                display: flex;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .main-content {
+                order: -1;
+                position: sticky;
+                top: 0;
+                z-index: 5;
+                height: max(270px, 48vh);
+                min-height: 0;
+                background: var(--bg-color);
+            }
+        }
+
+        /* 手機橫向：控制板在左、動畫固定在右 */
+        @media screen and (min-width: 560px) and (max-width: 1200px) and (max-height: 500px) {
+            .lab {
+                display: grid;
+                grid-template-columns: 280px 1fr;
+                gap: 15px;
+                grid-column: 1 / -1;
+            }
+
+            .main-content {
+                order: 0;
+                position: sticky;
+                top: 15px;
+                height: calc(100vh - 30px);
+                min-height: 0;
+            }
+        }
+
         @media print {
             body {
                 display: block;
@@ -484,6 +531,12 @@
             transform: translateX(-50%) scale(1);
         }
 
+        html[lang="en"] .hint-tooltip {
+            white-space: normal;
+            width: max-content;
+            max-width: 150px;
+        }
+
         /* 提示氣泡的三角形指針 */
         .hint-tooltip::after {
             content: "";
@@ -509,64 +562,65 @@
             font-family: monospace;
         }
     </style>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <script src="lib/p5.min.js"></script>
     <script>
         MathJax = { tex: { inlineMath: [['\\(', '\\)'], ['$', '$']] }, svg: { fontCache: 'global' } };
     </script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script id="MathJax-script" async src="lib/tex-svg.js"></script>
 </head>
 
 <body>
 
+    <div class="lab">
     <div class="panel sidebar">
-        <h2>⚙️ 實驗控制板</h2>
+        <h2 data-en="⚙️ Lab Controls">⚙️ 實驗控制板</h2>
 
         <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-            <button class="btn btn-outline" id="themeToggle" style="margin-bottom:0;">切換黑板</button>
-            <button class="btn btn-outline" id="resetBtn" style="margin-bottom:0;">重置時間</button>
+            <button class="btn btn-outline" id="themeToggle" style="margin-bottom:0;" data-en="Blackboard">切換黑板</button>
+            <button class="btn btn-outline" id="resetBtn" style="margin-bottom:0;" data-en="Reset Time">重置時間</button>
         </div>
 
-        <button class="btn" id="playPauseBtn">暫停 (Pause)</button>
+        <button class="btn" id="playPauseBtn" data-en="Pause">暫停 (Pause)</button>
 
         <div class="control-group">
-            <label>時間拖曳軸 (t = <span id="tDisplay">0.00</span> T)</label>
+            <label><span data-en="Time scrubber (t = ">時間拖曳軸 (t = </span><span id="tDisplay">0.00</span> T)</label>
             <div class="slider-row">
-                <input type="range" id="timeSlider" min="0" max="1" step="0.005" value="0">
-                <input type="number" id="timeInput" min="0" max="1" step="0.1" value="0.0"
+                <input type="range" id="timeSlider" aria-label="時間（目前週期內的位置）" data-en-aria-label="Time within the current period" min="0" max="1" step="0.005" value="0">
+                <input type="number" id="timeInput" min="0" max="999" step="0.1" value="0.0" aria-label="時間（單位：週期 T）" data-en-aria-label="Time in periods T"
                     style="width: 60px; font-size: 16px; border-radius: 4px; border: 1px solid var(--border-color); padding: 4px;">
             </div>
         </div>
 
         <div class="control-group" style="border-left: 4px solid var(--shadow-color);">
-            <label>【頂部投影源】</label>
-            <label>圓周角速度 (ω) = <span id="wDisplay">2.0</span> rad/s</label>
+            <label data-en="[Top: projection source]">【頂部投影源】</label>
+            <label><span data-en="Angular velocity (ω) = ">圓周角速度 (ω) = </span><span id="wDisplay">2.0</span> rad/s</label>
             <div class="slider-row">
-                <input type="range" id="wSlider" min="1.0" max="5.0" step="0.5" value="2.0">
+                <input type="range" id="wSlider" aria-label="圓周角速度 ω" data-en-aria-label="Angular velocity ω" min="1.0" max="5.0" step="0.5" value="2.0">
             </div>
-            <label style="margin-top:5px;">圓周半徑 (R) = <span id="rDisplay">1.0</span> m</label>
+            <label style="margin-top:5px;"><span data-en="Circle radius (R) = ">圓周半徑 (R) = </span><span id="rDisplay">1.0</span> m</label>
             <div class="slider-row">
-                <input type="range" id="rSlider" min="0.5" max="2.0" step="0.1" value="1.0">
+                <input type="range" id="rSlider" aria-label="圓周半徑 R" data-en-aria-label="Circle radius R" min="0.5" max="2.0" step="0.1" value="1.0">
             </div>
         </div>
 
         <div class="control-group" style="border-left: 4px solid var(--accent-color);">
-            <label>【底部真實彈簧系統】</label>
-            <label>彈簧常數 (k) = <span id="kDisplay">4.0</span> N/m</label>
+            <label data-en="[Bottom: real spring system]">【底部真實彈簧系統】</label>
+            <label><span data-en="Spring constant (k) = ">彈簧常數 (k) = </span><span id="kDisplay">4.0</span> N/m</label>
             <div class="slider-row">
-                <input type="range" id="kSlider" min="1" max="50" step="1" value="4">
+                <input type="range" id="kSlider" aria-label="彈簧常數 k" data-en-aria-label="Spring constant k" min="1" max="50" step="1" value="4">
             </div>
-            <label style="margin-top:5px;">質量 (m) = <span id="mDisplay">1.0</span> kg</label>
+            <label style="margin-top:5px;"><span data-en="Mass (m) = ">質量 (m) = </span><span id="mDisplay">1.0</span> kg</label>
             <div class="slider-row">
-                <input type="range" id="mSlider" min="1" max="10" step="1" value="1">
+                <input type="range" id="mSlider" aria-label="質量 m" data-en-aria-label="Mass m" min="1" max="10" step="1" value="1">
             </div>
         </div>
 
         <div class="control-group">
-            <label>顯示彈簧球向量 (Vectors)</label>
+            <label data-en="Show spring-ball vectors">顯示彈簧球向量 (Vectors)</label>
             <div class="checkbox-group">
-                <label style="color: var(--x-color)"><input type="checkbox" id="showX" checked> 位置 (x)</label>
-                <label style="color: var(--v-color)"><input type="checkbox" id="showV" checked> 速度 (v)</label>
-                <label style="color: var(--a-color)"><input type="checkbox" id="showA" checked> 加速度 (a)</label>
+                <label style="color: var(--x-color)"><input type="checkbox" id="showX" checked> <span data-en="Position (x)">位置 (x)</span></label>
+                <label style="color: var(--v-color)"><input type="checkbox" id="showV" checked> <span data-en="Velocity (v)">速度 (v)</span></label>
+                <label style="color: var(--a-color)"><input type="checkbox" id="showA" checked> <span data-en="Acceleration (a)">加速度 (a)</span></label>
             </div>
         </div>
     </div>
@@ -579,32 +633,33 @@
                 \(\theta\)</div>
         </div>
     </div>
+    </div>
 
     <div class="panel learning-sheet" id="learningSheetPanel">
-        <button class="toggle-sheet-btn" id="toggleSheetBtn" title="收合學習單">➡️</button>
+        <button class="toggle-sheet-btn" id="toggleSheetBtn" title="收合學習單" data-en-title="Collapse worksheet">➡️</button>
 
-        <div class="collapsed-hint">👉 點此展開學習單</div>
+        <div class="collapsed-hint" data-en="👉 Click to open worksheet">👉 點此展開學習單</div>
 
         <div class="learning-sheet-content">
-            <h2>📝 探究學習單</h2>
+            <h2 data-en="📝 Inquiry Worksheet">📝 探究學習單</h2>
 
-            <div class="hint-box" style="border-left-color: #3498db; background: rgba(52, 152, 219, 0.1);">
+            <div class="hint-box" style="border-left-color: #3498db; background: rgba(52, 152, 219, 0.1);" data-en="&lt;strong&gt;🔍 STEP 1: Observe&lt;/strong&gt;&lt;br&gt; First observe the “gray shadow” cast by the circular motion above and the motion of the real “green spring ball” below. Are their speeds and periods the same right now?">
                 <strong>🔍 STEP 1: 觀察提示</strong><br>
                 請先觀察上方圓周運動所產生的「灰色影子」，以及下方真實「綠色彈簧球」的運動狀態。它們現在的速度和週期一樣嗎？
             </div>
 
-            <div class="hint-box" style="border-left-color: #e67e22; background: rgba(230, 126, 34, 0.1);">
+            <div class="hint-box" style="border-left-color: #e67e22; background: rgba(230, 126, 34, 0.1);" data-en="&lt;strong&gt;🧪 STEP 2: Change the variables&lt;/strong&gt;&lt;br&gt; &lt;strong&gt;Predict:&lt;/strong&gt; If the mass $m$ on the spring becomes 4 times its original value, will the spring ball oscillate faster or slower?&lt;br&gt; &lt;strong&gt;Try it:&lt;/strong&gt; Adjust the “spring constant \(k\)” and “mass \(m\)” on the left until the real spring ball at the bottom lines up perfectly with the “gray shadow” above!">
                 <strong>🧪 STEP 2: 改變變因</strong><br>
                 <strong>預測：</strong>如果我們將彈簧質量 $m$ 變為原本的 4 倍，彈簧球的震盪會變快還是變慢？<br>
                 <strong>實作：</strong>請調整左側的「彈簧常數 \(k\)」與「質量 \(m\)」，試著讓底部的真實彈簧球，能夠跟上方的「灰色影子」完美重合！
             </div>
 
-            <div id="matchStatus" class="match-status match-fail">
+            <div id="matchStatus" class="match-status match-fail" data-en="❌ Not in sync yet (\(\omega \neq \sqrt{k/m}\))">
                 ❌ 尚未同步 (\(\omega \neq \sqrt{k/m}\))
             </div>
 
             <div class="math-display">
-                <strong>即時物理數據:</strong><br>
+                <strong data-en="Live physics data:">即時物理數據:</strong><br>
                 \( x_c(t) = R \cos(\omega t) \) = <span class="val-num" style="color:var(--shadow-color)"
                     id="val_xc">1.00</span> m<br>
                 \( x_s(t) = R \cos(\omega_0 t) \) = <span class="val-num" style="color:var(--x-color)"
@@ -616,48 +671,60 @@
             </div>
 
             <div class="hint-box" style="border-left-color: #2ecc71; background: rgba(46, 204, 113, 0.1);">
-                <strong>👀 STEP 3: 觀察現象</strong><br>
-                在完美同步的狀態下，觀察彈簧球的向量變化：<br>
-                當位移 (\(x\)) 達到端點最大值時，速度 (\(v\)) 為
-                <select class="cloze-select">
-                    <option value="">請選擇</option>
-                    <option value="0">0 (靜止)</option>
-                    <option value="最大">最大值</option>
-                </select>，<br>
-                加速度 (\(a\)) 的方向永遠
-                <select class="cloze-select">
-                    <option value="">請選擇</option>
-                    <option value="指向平衡點">指向平衡點</option>
-                    <option value="遠離平衡點">遠離平衡點</option>
-                </select>。
+                <strong data-en="👀 STEP 3: Observe the behavior">👀 STEP 3: 觀察現象</strong><br>
+                <span data-en="With the two perfectly in sync, watch how the spring ball’s vectors change:">在完美同步的狀態下，觀察彈簧球的向量變化：</span><br>
+                <span data-en="When the displacement (\(x\)) reaches its maximum at an endpoint, the velocity (\(v\)) is">當位移 (\(x\)) 達到端點最大值時，速度 (\(v\)) 為</span>
+                <select class="cloze-select" aria-label="位移最大時的速度" data-en-aria-label="Velocity at maximum displacement">
+                    <option value="" data-en="Select">請選擇</option>
+                    <option value="0" data-en="0 (at rest)">0 (靜止)</option>
+                    <option value="最大" data-en="maximum">最大值</option>
+                </select><span data-en=",">，</span><br>
+                <span data-en="and the acceleration (\(a\)) always points">加速度 (\(a\)) 的方向永遠</span>
+                <select class="cloze-select" aria-label="加速度的方向" data-en-aria-label="Direction of the acceleration">
+                    <option value="" data-en="Select">請選擇</option>
+                    <option value="指向平衡點" data-en="toward equilibrium">指向平衡點</option>
+                    <option value="遠離平衡點" data-en="away from equilibrium">遠離平衡點</option>
+                </select><span data-en=".">。</span>
             </div>
 
             <div class="hint-box" style="border-left-color: #9b59b6; background: rgba(155, 89, 182, 0.1);">
-                <strong>💡 STEP 4: 發現規律</strong><br>
-                當我成功讓彈簧球與影子同步時，我發現投影源的角速度 \( \omega \) 會等於彈簧系統的
-                <select class="cloze-select">
-                    <option>請選擇</option>
+                <strong data-en="💡 STEP 4: Find the pattern">💡 STEP 4: 發現規律</strong><br>
+                <span data-en="When I got the spring ball in sync with the shadow, I found that the angular velocity \( \omega \) of the projection source equals the spring system’s">當我成功讓彈簧球與影子同步時，我發現投影源的角速度 \( \omega \) 會等於彈簧系統的</span>
+                <select class="cloze-select" aria-label="同步時角速度等於" data-en-aria-label="Angular velocity when in sync">
+                    <option data-en="Select">請選擇</option>
                     <option>k / m</option>
                     <option>√(k / m)</option>
                     <option>m / k</option>
-                </select>。<br>
-                這證明了等速率圓周運動的水平投影，在數學上就是簡諧運動！
+                </select><span data-en=".">。</span><br>
+                <span data-en="This shows that the horizontal projection of uniform circular motion is, mathematically, simple harmonic motion!">這證明了等速率圓周運動的水平投影，在數學上就是簡諧運動！</span>
             </div>
 
             <div>
-                <p><strong>✍️ 綜合心得：</strong></p>
-                <textarea placeholder="寫下你在配對過程中觀察到的現象，或是公式推導的理解..."></textarea>
+                <p><strong data-en="✍️ Reflections:">✍️ 綜合心得：</strong></p>
+                <textarea aria-label="綜合心得" data-en-aria-label="Reflections" placeholder="寫下你在配對過程中觀察到的現象，或是公式推導的理解..." data-en-placeholder="Write down what you observed while matching the motions, or how you understand the derivation..."></textarea>
             </div>
 
-            <button class="btn" style="margin-top: 20px;" onclick="window.print()">🖨️ 列印學習單</button>
+            <button class="btn" style="margin-top: 20px;" onclick="window.print()" data-en="🖨️ Print worksheet">🖨️ 列印學習單</button>
         </div>
     </div>
+
+    <script>
+      if (isEn) {
+        document.documentElement.lang = 'en';
+        document.title = 'Pocket Physics Lab - SHM Projection and Matching';
+        document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset.en; });
+        for (const a of ['title', 'placeholder', 'aria-label']) {
+          document.querySelectorAll(`[data-en-${a}]`).forEach(el => el.setAttribute(a, el.getAttribute(`data-en-${a}`)));
+        }
+      }
+    </script>
 
     <script>
         // Global Physics Variables
         let state = {
             isPlaying: true,
-            phase: 0,
+            phase: 0,   // 目前週期內的位置 (0–1)
+            turns: 0,   // 已完成的圓周圈數
             t: 0,
             R: 1.0,
             w: 2.0,
@@ -731,10 +798,10 @@
             isBlackboard = !isBlackboard;
             if (isBlackboard) {
                 document.body.setAttribute('data-theme', 'blackboard');
-                themeToggle.innerText = '切換現代模式';
+                themeToggle.innerText = tr('切換現代模式', 'Modern');
             } else {
                 document.body.removeAttribute('data-theme');
-                themeToggle.innerText = '切換黑板模式';
+                themeToggle.innerText = tr('切換黑板模式', 'Blackboard');
             }
         });
 
@@ -762,11 +829,12 @@
 
         playPauseBtn.addEventListener('click', () => {
             state.isPlaying = !state.isPlaying;
-            playPauseBtn.innerText = state.isPlaying ? "暫停 (Pause)" : "播放 (Play)";
+            playPauseBtn.innerText = state.isPlaying ? tr('暫停 (Pause)', 'Pause') : tr('播放 (Play)', 'Play');
         });
 
         resetBtn.addEventListener('click', () => {
             state.phase = 0;
+            state.turns = 0;
             timeSlider.value = 0;
             timeInput.value = '0.0';
             updatePhysics();
@@ -777,32 +845,36 @@
 
         timeSlider.addEventListener('input', (e) => {
             state.isPlaying = false;
-            playPauseBtn.innerText = "播放 (Play)";
+            playPauseBtn.innerText = tr('播放 (Play)', 'Play');
             state.phase = parseFloat(e.target.value);
-            timeInput.value = state.phase.toFixed(1);
+            timeInput.value = (state.turns + state.phase).toFixed(1);
             updatePhysics();
             if (window.drawCanvas) window.drawCanvas();
         });
 
         timeInput.addEventListener('change', (e) => {
             state.isPlaying = false;
-            playPauseBtn.innerText = "播放 (Play)";
+            playPauseBtn.innerText = tr('播放 (Play)', 'Play');
             let val = parseFloat(e.target.value);
             if (isNaN(val) || val < 0) val = 0;
             // 四捨五入至小數點後一位
-            val = Math.max(0, Math.min(1, Math.round(val * 10) / 10));
+            val = Math.max(0, Math.min(999, Math.round(val * 10) / 10));
             e.target.value = val.toFixed(1);
-            timeSlider.value = val;
-            state.phase = val;
+            state.turns = Math.floor(val);
+            state.phase = val - state.turns;
+            timeSlider.value = state.phase;
             updatePhysics();
             if (window.drawCanvas) window.drawCanvas();
         });
 
         function updateParams() {
+            const before = [state.w, state.k, state.m].join();
             state.R = parseFloat(rSlider.value);
             state.w = parseFloat(wSlider.value);
             state.k = parseFloat(kSlider.value);
             state.m = parseFloat(mSlider.value);
+            // 運動條件改變時，從第一圈重新計時
+            if ([state.w, state.k, state.m].join() !== before) state.turns = 0;
 
             state.w0 = Math.sqrt(state.k / state.m);
 
@@ -871,23 +943,26 @@
 
         function updatePhysics() {
             let T_c = (2 * Math.PI) / state.w;
-            state.t = state.phase * T_c;
+            // 時間持續累加：彈簧球的週期與圓周不同，不能每圈歸零，否則球會瞬間跳回起點
+            state.t = (state.turns + state.phase) * T_c;
+
+            const isMatch = Math.abs(state.w - state.w0) < 0.01;
+            const w0 = isMatch ? state.w : state.w0;   // 同步時兩者視為相同，久了才不會慢慢錯開
 
             state.xc = state.R * Math.cos(state.w * state.t);
-            state.xs = state.R * Math.cos(state.w0 * state.t);
-            state.vs = -state.R * state.w0 * Math.sin(state.w0 * state.t);
-            state.as = -state.R * state.w0 * state.w0 * Math.cos(state.w0 * state.t);
+            state.xs = state.R * Math.cos(w0 * state.t);
+            state.vs = -state.R * w0 * Math.sin(w0 * state.t);
+            state.as = -state.R * w0 * w0 * Math.cos(w0 * state.t);
 
-            tDisplay.innerText = state.phase.toFixed(2);
+            tDisplay.innerText = (state.turns + state.phase).toFixed(2);
 
             val_xc.innerText = state.xc.toFixed(2);
             val_xs.innerText = state.xs.toFixed(2);
             val_vs.innerText = state.vs.toFixed(2);
             val_as.innerText = state.as.toFixed(2);
 
-            let isMatch = Math.abs(state.w - state.w0) < 0.01;
             let matchClass = isMatch ? 'match-status match-success' : 'match-status match-fail';
-            let matchText = isMatch ? '✅ 完美同步' : '❌ 尚未同步';
+            let matchText = isMatch ? tr('✅ 完美同步', '✅ Perfectly in sync') : tr('❌ 尚未同步', '❌ Not in sync yet');
             
             let newHTML;
             if (isMatch) {
@@ -907,7 +982,7 @@
                         <span class="hint-container" id="hintContainer">
                             <span class="hint-bulb" id="hintBulb">💡</span>
                             <span class="hint-countdown-timer" id="hintTimerDisplay"></span>
-                            <div class="hint-tooltip" id="hintTooltip">懸停以開始倒數並解鎖提示</div>
+                            <div class="hint-tooltip" id="hintTooltip">${tr('懸停以開始倒數並解鎖提示', 'Hover to start the hint countdown')}</div>
                         </span>
                     </div>
                 `;
@@ -938,10 +1013,10 @@
             if (!displayEl || !tooltipEl) return;
             if (state.hintUnlocked) {
                 displayEl.innerText = '';
-                tooltipEl.innerText = '提示已解鎖';
+                tooltipEl.innerText = tr('提示已解鎖', 'Hint unlocked');
             } else {
                 displayEl.innerText = `(${state.countdownSeconds}s)`;
-                tooltipEl.innerText = `提示將於 ${state.countdownSeconds} 秒後解鎖（剩餘 ${state.countdownSeconds} 秒）`;
+                tooltipEl.innerText = tr(`提示將於 ${state.countdownSeconds} 秒後解鎖（剩餘 ${state.countdownSeconds} 秒）`, `Hint unlocks in ${state.countdownSeconds} s`);
             }
         };
 
@@ -977,7 +1052,7 @@
             // 根據全域狀態設定初始顯示
             if (state.hintUnlocked) {
                 hintTimerDisplay.innerText = '';
-                hintTooltip.innerHTML = '提示公式：\\(\\omega = \\sqrt{\\frac{k}{m}}\\)';
+                hintTooltip.innerHTML = tr('提示公式：\\(\\omega = \\sqrt{\\frac{k}{m}}\\)', 'Hint formula: \\(\\omega = \\sqrt{\\frac{k}{m}}\\)');
                 if (window.MathJax && MathJax.typesetPromise) {
                     MathJax.typesetPromise([hintTooltip]);
                 }
@@ -988,7 +1063,7 @@
                 }
             } else {
                 hintTimerDisplay.innerText = '';
-                hintTooltip.innerText = '懸停以開始倒數並解鎖提示';
+                hintTooltip.innerText = tr('懸停以開始倒數並解鎖提示', 'Hover to start the hint countdown');
             }
 
             // 第一次滑鼠移入時，開始倒數計時
@@ -1013,7 +1088,7 @@
             };
 
             p.windowResized = () => {
-                if (parentDiv.clientWidth > 0 && parentDiv.clientHeight > 0) {
+                if (parentDiv && parentDiv.clientWidth > 0 && parentDiv.clientHeight > 0) {
                     p.resizeCanvas(parentDiv.clientWidth, parentDiv.clientHeight);
                 }
             };
@@ -1021,11 +1096,15 @@
             p.draw = () => {
                 if (state.isPlaying) {
                     let T_c = (2 * Math.PI) / state.w;
-                    state.phase += (1 / 60) / T_c;
-                    if (state.phase > 1) state.phase -= 1;
+                    // 依實際經過的時間前進，任何螢幕更新率下速度都相同
+                    state.phase += Math.min(p.deltaTime, 100) / 1000 / T_c;
+                    if (state.phase > 1) {
+                        state.phase -= 1;
+                        state.turns++;
+                    }
                     timeSlider.value = state.phase;
                     if (document.activeElement !== timeInput) {
-                        timeInput.value = state.phase.toFixed(1);
+                        timeInput.value = (state.turns + state.phase).toFixed(1);
                     }
                     updatePhysics();
                 }
@@ -1047,11 +1126,20 @@
 
             p.background(bg);
 
-            let cx = p.width / 2;
-            let cyTop = p.height * 0.35;
-            let cyBot = p.height * 0.85;
+            // 手機上畫布較矮：整體略為縮小，並重新分配圓周與彈簧的位置，避免互相重疊
+            const isShort = p.height < 450;
+            const zoom = isShort ? Math.max(0.75, p.height / 450) : 1;
+            const viewW = p.width / zoom;
+            const viewH = p.height / zoom;
+            p.push();
+            if (isShort) p.scale(zoom);
 
-            scaleFactor = Math.min(p.width / 3.0, p.height / 5.5);
+            let cx = viewW / 2;
+            let cyBot = isShort ? viewH - 82 : viewH * 0.85;
+
+            scaleFactor = Math.min(viewW / 3.0, viewH / 5.5);
+            if (isShort) scaleFactor = Math.min(scaleFactor, (cyBot - 109) / 4);
+            let cyTop = isShort ? scaleFactor * 2 + 14 : viewH * 0.35;
             let pixR = state.R * scaleFactor;
 
             // Set shadow track to be 10px below the circular track's lowest point
@@ -1119,11 +1207,12 @@
             if (thetaDOM) {
                 // 固定放在第一象限 (p5.js 中 y 軸朝下，第一象限是 x>0, y<0)，角度取 -PI/8 (-22.5度)
                 let lblAngle = -p.PI / 8;
-                let lblDist = arcRadius * 0.5;
+                let lblDist = isShort ? arcRadius + 13 : arcRadius * 0.5;   // 扇形太小時放在外側
                 let domX = cx + lblDist * p.cos(lblAngle);
                 let domY = cyTop + lblDist * p.sin(lblAngle);
-                thetaDOM.style.left = domX + 'px';
-                thetaDOM.style.top = domY + 'px';
+                thetaDOM.style.left = domX * zoom + 'px';
+                thetaDOM.style.top = domY * zoom + 'px';
+                thetaDOM.style.fontSize = 20 * zoom + 'px';
             }
 
             let pixXc = state.xc * scaleFactor;
@@ -1146,7 +1235,7 @@
             p.textAlign(p.CENTER, p.BOTTOM);
             p.textSize(14);
             p.textStyle(p.BOLD);
-            p.text("影子", pixXc, -12);
+            p.text(tr('影子', 'Shadow'), pixXc, -12);
             p.pop();
 
             p.push();
@@ -1168,8 +1257,11 @@
             p.strokeWeight(3.5);
             p.beginShape();
             p.vertex(-maxTrack, 0);
-            let boxSize = 36 + (state.m - 1) * 3;
-            let springEnd = pixXs - boxSize / 2;
+            let ballSize = 36 + (state.m - 1) * 3;
+            // 較重的球半徑較大，往上抬到剛好放在軌道上
+            let ballY = Math.min(0, 21 - ballSize / 2);
+            p.translate(0, ballY);
+            let springEnd = pixXs - ballSize / 2;
             let coils = 16;
             let step = (springEnd - (-maxTrack)) / coils;
             for (let i = 1; i < coils; i++) {
@@ -1179,8 +1271,7 @@
             p.endShape();
             p.fill(isBlackboard ? p.color(50, 150, 100) : p.color(200, 230, 210));
             p.stroke(strokeCol);
-            p.rectMode(p.CENTER);
-            p.rect(pixXs, 0, boxSize, boxSize, 8);
+            p.ellipse(pixXs, 0, ballSize, ballSize);
             p.fill(strokeCol);
             p.noStroke();
             p.textAlign(p.CENTER, p.CENTER);
@@ -1192,12 +1283,12 @@
             let scaleV = scaleFactor * 0.2;
             let scaleA = scaleFactor * 0.05;
             p.push();
-            p.translate(cx + state.xs * scaleFactor, cyBot);
+            p.translate(cx + state.xs * scaleFactor, cyBot + ballY);
             if (showVCheck.checked && Math.abs(state.vs) > 0.05) {
-                drawArrow(p, cV, 0, -boxSize / 2 - 8, state.vs * scaleV, 0, "v");
+                drawArrow(p, cV, 0, -ballSize / 2 - 8, state.vs * scaleV, 0, "v");
             }
             if (showACheck.checked && Math.abs(state.as) > 0.05) {
-                drawArrow(p, cA, 0, -boxSize / 2 - 32, state.as * scaleA, 0, "a");
+                drawArrow(p, cA, 0, -ballSize / 2 - 32, state.as * scaleA, 0, "a");
             }
             p.pop();
             if (showXCheck.checked && Math.abs(state.xs) > 0.05) {
@@ -1224,6 +1315,7 @@
                     confettis.splice(i, 1);
                 }
             }
+            p.pop();
         }
 
         function drawArrow(p, col, x, y, vecX, vecY, label, labelYOffset = -18) {

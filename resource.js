@@ -2,21 +2,54 @@
   const isEn = document.documentElement.lang === 'en';
   const lang = isEn ? 'en' : 'zh';
 
-  function openUnitModal(name, options, selectedIndex = 0) {
+  // 單元內某個主題的連結清單；還沒有內容的主題顯示「準備中」
+  function renderTopicLinks(box, links) {
+    box.innerHTML = '';
+    if (!links || links.length === 0) {
+      const p = document.createElement('p');
+      p.textContent = isEn ? 'Content coming soon!' : '相關內容準備中，敬請期待！';
+      box.appendChild(p);
+      return;
+    }
+
+    const ul = document.createElement('ul');
+    links.forEach(link => {
+      const a = document.createElement('a');
+      const isSimulation = link.url.startsWith('simulations/');
+      a.href = isSimulation ? `${encodeURI(link.url)}?lang=${lang}` : link.url;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const title = isEn ? (link.title_en || link.title_zh) : (link.title_zh || link.title_en);
+      a.textContent = `${isSimulation ? '🧪' : '🔗'} ${title}`;
+
+      const li = document.createElement('li');
+      li.appendChild(a);
+      ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+
+  function openUnitModal(name, options, topicLinks, selectedIndex) {
+    if (!window.SiteModal) return;
+
     const selectList = document.createElement("select");
     selectList.className = "course-select";
+    selectList.setAttribute('aria-label', isEn ? `Topic in ${name}` : `${name}的主題`);
     options.forEach((v, i) => {
-      const newOpt = new Option(v, i);
-      selectList.add(newOpt);
+      // defaultSelected writes the "selected" attribute, which outerHTML keeps
+      selectList.add(new Option(v, i, i === selectedIndex));
     });
-    selectList.selectedIndex = selectedIndex;
 
-    if (window.SiteModal) {
-      window.SiteModal.open({
-        name: name,
-        infoHtml: selectList.outerHTML
-      });
-    }
+    window.SiteModal.open({
+      name: name,
+      infoHtml: `${selectList.outerHTML}<div class="unit-links" aria-live="polite"></div>`
+    });
+
+    const select = document.querySelector('#m-info .course-select');
+    const box = document.querySelector('#m-info .unit-links');
+    const update = () => renderTopicLinks(box, topicLinks[Number(select.value)]);
+    select.addEventListener('change', update);
+    update();
   }
 
   function createLinkCard(item) {
@@ -37,10 +70,16 @@
   function createUnitCard(unit) {
     const name = isEn ? (unit.name_en || unit.name_zh) : (unit.name_zh || unit.name_en);
     const options = isEn ? (unit.options_en || unit.options_zh || []) : (unit.options_zh || unit.options_en || []);
+    // resources.json 的 links 以主題的中文名稱對應
+    const topicLinks = (unit.options_zh || []).map(topic => unit.links?.[topic] || []);
+    const firstWithLinks = Math.max(0, topicLinks.findIndex(links => links.length > 0));
 
     const container = document.createElement('div');
     container.className = 'person-card dropdown-container';
     container.setAttribute('tabindex', '0');
+    container.setAttribute('role', 'button');
+    container.setAttribute('aria-haspopup', 'dialog');
+    container.setAttribute('aria-label', name);
 
     const button = document.createElement('a');
     button.className = 'course-button';
@@ -59,18 +98,18 @@
       subItem.onclick = e => {
         e.preventDefault();
         e.stopPropagation();
-        openUnitModal(name, options, idx);
+        openUnitModal(name, options, topicLinks, idx);
       };
       hoverDrop.appendChild(subItem);
     });
 
     container.appendChild(hoverDrop);
 
-    container.addEventListener('click', () => openUnitModal(name, options, 0));
+    container.addEventListener('click', () => openUnitModal(name, options, topicLinks, firstWithLinks));
     container.addEventListener('keydown', e => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openUnitModal(name, options, 0);
+        openUnitModal(name, options, topicLinks, firstWithLinks);
       }
     });
 

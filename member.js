@@ -98,6 +98,8 @@
     const card = document.createElement('div');
     card.className = 'person-card profile';
     card.tabIndex = 0;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-haspopup', 'dialog');
 
     const img = document.createElement('img');
     img.src = memberData.photo;
@@ -133,6 +135,36 @@
     return card;
   }
 
+  async function loadMember(folder) {
+    try {
+      const res = await fetch(`members/${folder}/info.txt`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const parsed = parseInfoTxt(await res.text());
+      const photoFile = parsed.photo || 'image.avif';
+
+      const member = {
+        folder,
+        photo: photoFile.startsWith('http') || photoFile.startsWith('/')
+          ? photoFile
+          : `members/${folder}/${photoFile}`
+      };
+      ['name', 'labTitle', 'jobTitle', ...Object.keys(label)].forEach(key => {
+        member[key] = getField(parsed, key, langCode);
+      });
+      member.name = member.name || folder;
+      return member;
+    } catch (e) {
+      console.warn(`Could not load member ${folder}:`, e);
+      return null;
+    }
+  }
+
+  // Fetches in parallel; cards keep the order given in members.json
+  async function renderMembers(grid, folders) {
+    const members = await Promise.all(folders.map(loadMember));
+    grid.replaceChildren(...members.filter(Boolean).map(createMemberCard));
+  }
+
   async function loadMembers() {
     const currentGrid = document.getElementById('current-members-grid');
     const alumniGrid = document.getElementById('alumni-members-grid');
@@ -145,98 +177,18 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const membersData = await res.json();
 
-      let currentList = [];
-      let alumniList = [];
+      const currentList = Array.isArray(membersData) ? membersData : (membersData?.current || []);
+      const alumniList = membersData?.alumni || [];
 
-      if (Array.isArray(membersData)) {
-        currentList = membersData;
-      } else if (membersData && typeof membersData === 'object') {
-        currentList = membersData.current || [];
-        alumniList = membersData.alumni || [];
-      }
-
-      // Load current members
-      if (currentList.length > 0) {
-        currentGrid.innerHTML = '';
-        for (const folder of currentList) {
-          try {
-            const infoRes = await fetch(`members/${folder}/info.txt`);
-            if (!infoRes.ok) throw new Error(`HTTP ${infoRes.status}`);
-            const text = await infoRes.text();
-            const parsed = parseInfoTxt(text);
-            const photoFile = parsed.photo || 'image.avif';
-            const photoPath = photoFile.startsWith('http') || photoFile.startsWith('/')
-              ? photoFile
-              : `members/${folder}/${photoFile}`;
-
-            const memberObj = {
-              folder,
-              name: getField(parsed, 'name', langCode) || folder,
-              labTitle: getField(parsed, 'labTitle', langCode),
-              jobTitle: getField(parsed, 'jobTitle', langCode),
-              degree: getField(parsed, 'degree', langCode),
-              office: getField(parsed, 'office', langCode),
-              fields: getField(parsed, 'fields', langCode),
-              expertise: getField(parsed, 'expertise', langCode),
-              experience: getField(parsed, 'experience', langCode),
-              phone: getField(parsed, 'phone', langCode),
-              email: getField(parsed, 'email', langCode),
-              website: getField(parsed, 'website', langCode),
-              cv: getField(parsed, 'cv', langCode),
-              photo: photoPath
-            };
-            currentGrid.appendChild(createMemberCard(memberObj));
-          } catch (e) {
-            console.warn(`Could not load member ${folder}:`, e);
-          }
-        }
-      } else {
+      if (alumniPlaceholder) alumniPlaceholder.style.display = alumniList.length > 0 ? 'none' : '';
+      if (currentList.length === 0) {
         currentGrid.innerHTML = `<p style="color:#888;">${isEn ? 'No current members.' : '尚無現任成員資料。'}</p>`;
       }
 
-      // Load alumni
-      if (alumniGrid) {
-        if (alumniList.length > 0) {
-          alumniGrid.innerHTML = '';
-          if (alumniPlaceholder) alumniPlaceholder.style.display = 'none';
-          for (const folder of alumniList) {
-            try {
-              const infoRes = await fetch(`members/${folder}/info.txt`);
-              if (!infoRes.ok) throw new Error(`HTTP ${infoRes.status}`);
-              const text = await infoRes.text();
-              const parsed = parseInfoTxt(text);
-              const photoFile = parsed.photo || 'image.avif';
-              const photoPath = photoFile.startsWith('http') || photoFile.startsWith('/')
-                ? photoFile
-                : `members/${folder}/${photoFile}`;
-
-              const memberObj = {
-                folder,
-                name: getField(parsed, 'name', langCode) || folder,
-                labTitle: getField(parsed, 'labTitle', langCode),
-                jobTitle: getField(parsed, 'jobTitle', langCode),
-                degree: getField(parsed, 'degree', langCode),
-                office: getField(parsed, 'office', langCode),
-                fields: getField(parsed, 'fields', langCode),
-                expertise: getField(parsed, 'expertise', langCode),
-                experience: getField(parsed, 'experience', langCode),
-                phone: getField(parsed, 'phone', langCode),
-                email: getField(parsed, 'email', langCode),
-                website: getField(parsed, 'website', langCode),
-                cv: getField(parsed, 'cv', langCode),
-                photo: photoPath
-              };
-              alumniGrid.appendChild(createMemberCard(memberObj));
-            } catch (e) {
-              console.warn(`Could not load alumni ${folder}:`, e);
-            }
-          }
-        } else {
-          alumniGrid.innerHTML = '';
-          if (alumniPlaceholder) alumniPlaceholder.style.display = '';
-        }
-      }
-
+      await Promise.all([
+        currentList.length > 0 && renderMembers(currentGrid, currentList),
+        alumniGrid && renderMembers(alumniGrid, alumniList)
+      ]);
     } catch (err) {
       console.warn('Could not load members/members.json:', err);
       const warningText = isEn

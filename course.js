@@ -13,7 +13,7 @@
           const title = isEn ? (ep.title_en || ep.title_zh || '') : (ep.title_zh || ep.title_en || '');
           return `
             <li style="margin: 1rem 0; font-size: 16px; line-height: 1.5;">
-              <a href="${ep.url}" target="_blank" rel="noopener" style="color: var(--blue, #007bff); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+              <a href="${ep.url}" target="_blank" rel="noopener" style="color: var(--blue, #006FE6); text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
                 🎬 ${title}
               </a>
             </li>

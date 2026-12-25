@@ -55,6 +55,7 @@ site/
 ├── simulations/
 │   ├── simulations.json                 # 實驗模擬清單
 │   ├── *.html                           # 互動實驗網頁
+│   ├── lib/                             # 實驗共用的程式庫 (p5.js、MathJax)，不需連外部網站
 │   └── thumbnails/
 │       └── *.avif                       # 實驗模擬預覽圖
 ├── courses/
@@ -155,8 +156,8 @@ site/
     {
       "title_zh": "波形繪圖室",
       "title_en": "Wave Plot Studio",
-      "author_zh": "呂紹瑜",
-      "author_en": "Shao-Yu Lyu",
+      "author_zh": "羅昱傑",
+      "author_en": "Yu-Jie Luo",
       "url": "https://wave-plot-studio.abcde30701889.chatgpt.site/",
       "thumbnail": "wave_studio.avif"
     }
@@ -202,6 +203,23 @@ site/
   * `recommendedSites`：推薦網站連結
   * `physicsUnits`：高中選修物理單元（彈跳選單）
   * `otherResources`：板書、探究式教學等其他資源
+* **為單元主題加上連結**：在該單元加入 `links`，以 `options_zh` 中的主題名稱對應；沒有連結的主題會顯示「相關內容準備中」：
+  ```json
+  {
+    "name_zh": "力學一",
+    "options_zh": ["量測", "平面運動"],
+    "options_en": ["Measurement", "Planar Motion"],
+    "links": {
+      "平面運動": [
+        {
+          "title_zh": "斜拋運動砲台命中挑戰",
+          "title_en": "Projectile Motion Challenge",
+          "url": "simulations/斜拋運動砲台命中挑戰_0622.html"
+        }
+      ]
+    }
+  }
+  ```
 
 ---
 
@@ -215,7 +233,7 @@ site/
       "items": [
         {
           "date_zh": "1/17（六）",
-          "date_en": "Jan, 17, Sat",
+          "date_en": "Sat, Jan 17",
           "text_zh": "<a href=\"https://...\" target=\"_blank\">柑園國中</a>資優課",
           "text_en": "Lesson for Gifted Class at <a href=\"https://...\" target=\"_blank\">Ganyuan Junior High School</a>"
         }

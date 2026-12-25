@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    // ?lang=en 顯示英文，其餘顯示中文
+    const isEn = new URLSearchParams(location.search).get('lang') === 'en';
+    const tr = (zh, en) => isEn ? en : zh;
+  </script>
   <title>斜拋運動砲台命中挑戰</title>
   <style>
     * { box-sizing: border-box; }
@@ -189,7 +194,6 @@
     }
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
-      canvas { height: 430px; }
       .data { grid-template-columns: 1fr; }
     }
 
@@ -525,7 +529,6 @@
 
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
-      .canvas-wrap canvas { height: 430px; }
       .data { grid-template-columns: 1fr; }
     }
 
@@ -680,7 +683,6 @@
     @media (max-width: 900px) {
       main { grid-template-columns: 1fr; }
       .panel { position: static; }
-      .canvas-wrap canvas { height: 430px; }
       .data { grid-template-columns: 1fr; }
       .mode-card.inquiry-strip { grid-template-columns: 1fr; }
     }
@@ -790,12 +792,14 @@
       border-radius: 16px;
       align-items: start;
     }
-    canvas {
+    .canvas-wrap canvas {
       grid-column: 1;
       grid-row: 1;
       width: 100%;
+      max-width: calc((100vh - 20px) * 1000 / 560); /* 整張圖不超過畫面高度 */
+      margin: 0 auto;
       height: auto;
-      aspect-ratio: 1000 / 560;
+      aspect-ratio: 1000 / 560; /* 保持比例，圖中角度才正確 */
       border-radius: 14px;
     }
     .status {
@@ -1096,72 +1100,110 @@
       .concept-list, .color-key { grid-template-columns: 1fr; }
     }
 
+    /* 圖與狀態列：大螢幕沿用 .canvas-wrap 的格線；小螢幕固定在畫面上，調整參數與發射時都看得到 */
+    .stage { display: contents; }
+
+    @media (max-width: 900px) {
+      .canvas-wrap { display: contents; }
+      .stage {
+        display: block;
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        padding: 6px 0;
+        background: #f4f7fb;
+      }
+      .stage .status {
+        margin-top: 6px;
+        padding: 6px 10px;
+        min-height: 3.9em;
+        font-size: 13px;
+        line-height: 1.3;
+      }
+      .inquiry-strip, .canvas-data { margin-top: 0; }
+    }
+    /* 直向：圖在最上方，控制項在下 */
+    @media (max-width: 900px) and (orientation: portrait) {
+      main { display: flex; flex-direction: column; align-items: stretch; }
+      .stage { order: -2; }
+      .panel { order: -1; }
+    }
+    /* 橫向：控制項在左，圖在右 */
+    @media (max-width: 900px) and (orientation: landscape) {
+      main { grid-template-columns: minmax(210px, 34%) minmax(0, 1fr); align-items: start; }
+      main > *, .canvas-wrap > * { grid-column: 1 / -1; grid-row: auto; }
+      main > .panel { grid-column: 1; grid-row: 1; }
+      .canvas-wrap > .stage { grid-column: 2; grid-row: 1; }
+      .stage canvas { max-width: calc((100vh - 76px) * 1000 / 560); }
+    }
+
+    html[lang="en"] .info-details summary::after { content: 'Show/Hide'; }
   </style>
 </head>
 <body>
   <header>
-    <h1>砲台命中挑戰!斜拋運動，如何調整發射角度與初速度，才能讓砲彈精準命中目標？</h1>
-    <p>調整砲台仰角與初速度，拖曳標靶位置，嘗試命中紅色標靶，觀察拋體軌跡、飛行時間、鉛直速度與水平速度的變化。</p>
+    <h1 data-en="Cannon Target Challenge! In projectile motion, what launch angle and initial speed hit the target?">砲台命中挑戰!斜拋運動，如何調整發射角度與初速度，才能讓砲彈精準命中目標？</h1>
+    <p data-en="Set the elevation angle and initial speed, drag the red target, and try to hit it. Observe the trajectory, flight time, and vertical and horizontal velocity.">調整砲台仰角與初速度，拖曳標靶位置，嘗試命中紅色標靶，觀察拋體軌跡、飛行時間、鉛直速度與水平速度的變化。</p>
   </header>
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <button class="drawer-tab" id="drawerTab" style="display:none;">探究填答</button>
+  <button class="drawer-tab" id="drawerTab" style="display:none;" data-en="Answers">探究填答</button>
 
   <main>
     <section class="panel">
-      <h2>操作控制</h2>
+      <h2 data-en="Controls">操作控制</h2>
 
       <div class="control">
-        <label>砲台仰角 <span id="angleText">45°</span></label>
+        <label for="angle"><span data-en="Elevation angle">砲台仰角</span> <span id="angleText">45°</span></label>
         <input id="angle" type="range" min="0" max="90" value="45" step="1" />
       </div>
 
       <div class="control">
-        <label>發射初速度 <span id="speedText">40 m/s</span></label>
+        <label for="speed"><span data-en="Initial speed">發射初速度</span> <span id="speedText">40 m/s</span></label>
         <input id="speed" type="range" min="5" max="70" value="40" step="1" />
       </div>
 
-      <button class="fire" id="fireBtn">發射砲彈</button>
+      <button class="fire" id="fireBtn" data-en="Fire">發射砲彈</button>
 
       <div class="control">
-        <label>重力加速度 <span id="gText">9.80 m/s²</span></label>
+        <label for="gInput"><span data-en="Gravity g">重力加速度</span> <span id="gText">9.80 m/s²</span></label>
         <input id="gInput" type="range" min="1" max="20" step="0.1" value="9.8" />
       </div>
 
       <div class="control">
-        <label>時間倍率 <span id="timeScaleText">1.00×</span></label>
+        <label for="timeScale"><span data-en="Time scale">時間倍率</span> <span id="timeScaleText">1.00×</span></label>
         <input id="timeScale" type="range" min="0.2" max="3" step="0.1" value="1" />
       </div>
 
-      <button class="reset" id="pauseBtn">暫停 / 繼續</button>
-      <button class="reset" id="apexPauseBtn">最高點自動暫停：關</button>
-      <button class="reset" id="resetBtn">重設軌跡</button>
+      <button class="reset" id="pauseBtn" data-en="Pause / Resume">暫停 / 繼續</button>
+      <button class="reset" id="apexPauseBtn" data-en="Auto-pause at peak: Off">最高點自動暫停：關</button>
+      <button class="reset" id="resetBtn" data-en="Reset trajectory">重設軌跡</button>
 
 
         <div class="target-setting">
-          <div class="target-setting-title">🎯 標靶座標設定</div>
+          <div class="target-setting-title" data-en="🎯 Target coordinates">🎯 標靶座標設定</div>
           <div class="small-row">
             <div>
-              <label for="targetXInput">x 座標（m）</label>
+              <label for="targetXInput" data-en="x (m)">x 座標（m）</label>
               <input id="targetXInput" type="number" min="0" max="300" step="1" value="150" />
             </div>
             <div>
-              <label for="targetYInput">y 座標（m）</label>
+              <label for="targetYInput" data-en="y (m)">y 座標（m）</label>
               <input id="targetYInput" type="number" min="0" max="150" step="1" value="30" />
             </div>
           </div>
-          <button class="reset" id="setTargetByCoordBtn">設定標靶位置</button>
+          <button class="reset" id="setTargetByCoordBtn" data-en="Set target position">設定標靶位置</button>
         </div>
 
         <div class="hit-mode-setting">
-          <div class="hit-mode-title">🎯 命中判定模式</div>
+          <div class="hit-mode-title" data-en="🎯 Hit detection mode">🎯 命中判定模式</div>
           <div class="hit-mode-options">
             <label class="hit-mode-option">
               <input type="radio" name="hitMode" value="point" checked>
-              精準模式：以砲彈質點中心進入標靶範圍為命中
+              <span data-en="Precision mode: a hit counts when the projectile’s center enters the target area">精準模式：以砲彈質點中心進入標靶範圍為命中</span>
             </label>
             <label class="hit-mode-option">
               <input type="radio" name="hitMode" value="radius">
-              遊戲模式：砲彈外緣碰到標靶範圍即算命中
+              <span data-en="Game mode: a hit counts when the projectile’s edge touches the target area">遊戲模式：砲彈外緣碰到標靶範圍即算命中</span>
             </label>
           </div>
         </div>
@@ -1170,62 +1212,64 @@
     </section>
 
     <section class="canvas-wrap">
+      <div class="stage">
       <canvas id="world" width="1000" height="560"></canvas>
-      <div class="status" id="status">調整角度與速度後，按下「發射砲彈」。</div>
+      <div class="status" id="status" data-en="Set the angle and speed, then press “Fire”.">調整角度與速度後，按下「發射砲彈」。</div>
+      </div>
 
     <section class="mode-card inquiry-strip">
-        <h3>🔬 探究任務模式</h3>
-        <button class="reset" id="startInquiryBtn">開啟探究任務模式</button>
-        <button class="reset" id="toggleInquiryPanelBtn">開啟 / 關閉填答欄</button>
-        <button class="reset" id="freeModeBtn">自由探索模式</button>
-        <label><input type="checkbox" id="showPrediction" checked> 顯示預測軌跡輔助線</label>
+        <h3 data-en="🔬 Inquiry mode">🔬 探究任務模式</h3>
+        <button class="reset" id="startInquiryBtn" data-en="Start inquiry mode">開啟探究任務模式</button>
+        <button class="reset" id="toggleInquiryPanelBtn" data-en="Show / hide answers">開啟 / 關閉填答欄</button>
+        <button class="reset" id="freeModeBtn" data-en="Free exploration">自由探索模式</button>
+        <label><input type="checkbox" id="showPrediction" checked> <span data-en="Show predicted trajectory">顯示預測軌跡輔助線</span></label>
     </section>
 
 
 
       <div class="data canvas-data">
-        <div class="data-panel-title">📊 即時數據</div>
+        <div class="data-panel-title" data-en="📊 Live data">📊 即時數據</div>
         <div class="data-group">
-          <h3><span class="title-text">📍 位置</span></h3>
+          <h3><span class="title-text" data-en="📍 Position">📍 位置</span></h3>
           <div class="group-cards">
-            <div class="card"><small>水平距離 x</small><strong id="distanceText">--</strong></div>
-            <div class="card"><small>鉛直高度 y</small><strong id="heightText">--</strong></div>
+            <div class="card"><small data-en="Distance x">水平距離 x</small><strong id="distanceText">--</strong></div>
+            <div class="card"><small data-en="Height y">鉛直高度 y</small><strong id="heightText">--</strong></div>
           </div>
         </div>
 
         <div class="data-group">
-          <h3><span class="title-text">⏱️ 時間</span></h3>
+          <h3><span class="title-text" data-en="⏱️ Time">⏱️ 時間</span></h3>
           <div class="group-cards">
-            <div class="card"><small>飛行時間 t</small><strong id="timeText">--</strong></div>
+            <div class="card"><small data-en="Flight time t">飛行時間 t</small><strong id="timeText">--</strong></div>
           </div>
         </div>
 
         <div class="data-group">
-          <h3><span class="title-text">🟣 速度</span><label class="vector-toggle"><input type="checkbox" id="showVelocity" checked>全部</label></h3>
+          <h3><span class="title-text" data-en="🟣 Velocity">🟣 速度</span><label class="vector-toggle"><input type="checkbox" id="showVelocity" checked><span data-en="All">全部</span></label></h3>
           <div class="vector-toggle-group">
             <label class="vt"><input type="checkbox" id="show_vt" checked>v<sub>t</sub></label>
             <label class="vx"><input type="checkbox" id="show_vx" checked>v<sub>x</sub></label>
             <label class="vy"><input type="checkbox" id="show_vy" checked>v<sub>y</sub></label>
           </div>
           <div class="group-cards">
-            <div class="card"><small>水平速度 v<sub>x</sub></small><strong id="vxText" class="vx">--</strong></div>
-            <div class="card"><small>鉛直速度 v<sub>y</sub></small><strong id="vyNowText" class="vy">--</strong></div>
-            <div class="card"><small>切線速度 v<sub>t</sub></small><strong id="vtText" class="vt">--</strong></div>
-            <div class="card"><small>速度大小 v</small><strong id="vText">--</strong></div>
+            <div class="card"><small data-en="Horizontal v<sub>x</sub>">水平速度 v<sub>x</sub></small><strong id="vxText" class="vx">--</strong></div>
+            <div class="card"><small data-en="Vertical v<sub>y</sub>">鉛直速度 v<sub>y</sub></small><strong id="vyNowText" class="vy">--</strong></div>
+            <div class="card"><small data-en="Tangential v<sub>t</sub>">切線速度 v<sub>t</sub></small><strong id="vtText" class="vt">--</strong></div>
+            <div class="card"><small data-en="Speed v">速度大小 v</small><strong id="vText">--</strong></div>
           </div>
         </div>
 
         <div class="data-group">
-          <h3><span class="title-text">🔶 加速度</span><label class="vector-toggle"><input type="checkbox" id="showAcceleration" checked>全部</label></h3>
+          <h3><span class="title-text" data-en="🔶 Acceleration">🔶 加速度</span><label class="vector-toggle"><input type="checkbox" id="showAcceleration" checked><span data-en="All">全部</span></label></h3>
           <div class="vector-toggle-group">
             <label class="g"><input type="checkbox" id="show_g" checked>g</label>
             <label class="at"><input type="checkbox" id="show_at" checked>a<sub>t</sub></label>
             <label class="an"><input type="checkbox" id="show_an" checked>a<sub>n</sub></label>
           </div>
           <div class="group-cards">
-            <div class="card"><small>重力加速度 g</small><strong id="gValueText" class="g">--</strong></div>
-            <div class="card"><small>切線加速度 a<sub>t</sub></small><strong id="atText" class="at">--</strong></div>
-            <div class="card"><small>法線加速度 a<sub>n</sub></small><strong id="anText" class="an">--</strong></div>
+            <div class="card"><small data-en="Gravity g">重力加速度 g</small><strong id="gValueText" class="g">--</strong></div>
+            <div class="card"><small data-en="Tangential a<sub>t</sub>">切線加速度 a<sub>t</sub></small><strong id="atText" class="at">--</strong></div>
+            <div class="card"><small data-en="Normal a<sub>n</sub>">法線加速度 a<sub>n</sub></small><strong id="anText" class="an">--</strong></div>
           </div>
         </div>
       </div>
@@ -1234,84 +1278,93 @@
 
 
     <section class="task-box" id="inquirySection" style="display:none;">
-      <div class="drawer-head"><h2 id="taskTitle">探究任務模式</h2><button class="drawer-close" id="closeInquiryPanelBtn" title="收合填答欄">×</button></div>
-      <p id="taskQuestion">請依照任務操作砲台，利用預測軌跡輔助線先判斷，再發射驗證。</p>
+      <div class="drawer-head"><h2 id="taskTitle" data-en="Inquiry mode">探究任務模式</h2><button class="drawer-close" id="closeInquiryPanelBtn" title="收合填答欄" data-en-title="Hide answers">×</button></div>
+      <p id="taskQuestion" data-en="Operate the cannon as the task asks. Use the predicted trajectory to make a judgment first, then fire to check it.">請依照任務操作砲台，利用預測軌跡輔助線先判斷，再發射驗證。</p>
       <div class="task-meta">
-        <div class="task-pill" id="taskSpeed">初速度：--</div>
-        <div class="task-pill" id="taskAngle">角度：--</div>
-        <div class="task-pill" id="taskGravity">重力：--</div>
-        <div class="task-pill" id="taskTarget">標靶：--</div>
+        <div class="task-pill" id="taskSpeed" data-en="Initial speed: --">初速度：--</div>
+        <div class="task-pill" id="taskAngle" data-en="Angle: --">角度：--</div>
+        <div class="task-pill" id="taskGravity" data-en="Gravity: --">重力：--</div>
+        <div class="task-pill" id="taskTarget" data-en="Target: --">標靶：--</div>
       </div>
       <div id="taskTargetButtons" class="task-target-buttons"></div>
       <div class="worksheet-card">
-        <h3>本題填答</h3>
+        <h3 data-en="Your answers">本題填答</h3>
         <div id="taskAnswerFields"></div>
-        <label>觀察敘述</label>
-        <textarea id="observationInput" placeholder="請寫下你操作後的發現，例如：初速度越大，落地水平距離越遠。"></textarea>
-        <button class="fire" id="submitTaskBtn">送出本題</button>
-        <button class="reset" id="prevTaskBtn">上一題</button>
-        <button class="reset" id="loadTaskBtn">重新載入本題條件</button>
-        <button class="reset" id="nextTaskBtn">下一題</button>
+        <label data-en="Observations">觀察敘述</label>
+        <textarea id="observationInput" placeholder="請寫下你操作後的發現，例如：初速度越大，落地水平距離越遠。" data-en-placeholder="Write down what you found, e.g. the greater the initial speed, the farther it lands."></textarea>
+        <button class="fire" id="submitTaskBtn" data-en="Submit">送出本題</button>
+        <button class="reset" id="prevTaskBtn" data-en="Previous">上一題</button>
+        <button class="reset" id="loadTaskBtn" data-en="Reload task settings">重新載入本題條件</button>
+        <button class="reset" id="nextTaskBtn" data-en="Next">下一題</button>
         <p id="taskFeedback"></p>
       </div>
       <div class="worksheet-grid">
-        <div class="worksheet-card"><h3>第一題</h3><p id="summary0">尚未完成</p></div>
-        <div class="worksheet-card"><h3>第二題</h3><p id="summary1">尚未完成</p></div>
-        <div class="worksheet-card"><h3>第三題</h3><p id="summary2">尚未完成</p></div>
+        <div class="worksheet-card"><h3 data-en="Task 1">第一題</h3><p id="summary0" data-en="Not completed">尚未完成</p></div>
+        <div class="worksheet-card"><h3 data-en="Task 2">第二題</h3><p id="summary1" data-en="Not completed">尚未完成</p></div>
+        <div class="worksheet-card"><h3 data-en="Task 3">第三題</h3><p id="summary2" data-en="Not completed">尚未完成</p></div>
       </div>
-      <button class="fire" id="printPdfBtn" style="display:none;">所有題目完成，列印學習單 PDF</button>
+      <button class="fire" id="printPdfBtn" style="display:none;" data-en="All tasks complete: print worksheet (PDF)">所有題目完成，列印學習單 PDF</button>
     </section>
 
     <section id="printSheet" class="print-only"></section>
 
     <section class="teaching">
-      <h2>📘 使用說明與物理概念整理</h2>
+      <h2 data-en="📘 Instructions and Physics Summary">📘 使用說明與物理概念整理</h2>
 
       <details class="info-details" open>
-        <summary>使用說明</summary>
+        <summary data-en="Instructions">使用說明</summary>
         <div class="info-content">
-          <p><strong>自由探索模式：</strong>可自行調整發射角度、初始速度、重力加速度與時間倍率，觀察小流星砲彈的軌跡、飛行時間與落地距離。也可以拖曳星星標靶，或直接輸入 x、y 座標設定標靶位置。</p>
-          <p><strong>探究任務模式：</strong>按下「開啟探究任務模式」後，依照題目操作砲台並記錄數據。右側填答欄可輸入觀察結果，完成後可列印學習單 PDF。</p>
-          <p><strong>預測軌跡輔助線：</strong>灰色虛線會依照目前角度、初速度與重力加速度預測砲彈路徑，可用來和實際發射後的橘色軌跡比較。</p>
-          <p><strong>向量顯示：</strong>可依需求開啟或關閉速度與加速度箭頭，觀察不同物理量在飛行過程中的變化。</p>
-          <p><strong>命中判定模式：</strong>精準模式以高中物理常用的「質點模型」為基礎，當砲彈質量中心進入標靶範圍時才算命中；遊戲模式則把砲彈視為具有半徑的物體，當砲彈外緣碰到標靶範圍時即算命中。建議進行探究任務時使用精準模式，自由探索時可切換遊戲模式增加挑戰趣味。</p>
+          <p data-en="<strong>Free exploration:</strong> Adjust the launch angle, initial speed, gravitational acceleration and time scale, and observe the meteor projectile’s trajectory, flight time and landing distance. You can also drag the star target or enter its x and y coordinates directly."><strong>自由探索模式：</strong>可自行調整發射角度、初始速度、重力加速度與時間倍率，觀察小流星砲彈的軌跡、飛行時間與落地距離。也可以拖曳星星標靶，或直接輸入 x、y 座標設定標靶位置。</p>
+          <p data-en="<strong>Inquiry mode:</strong> Press “Start inquiry mode”, then operate the cannon as each task asks and record your data. Enter your observations in the answer panel on the right. When you finish, you can print the worksheet as a PDF."><strong>探究任務模式：</strong>按下「開啟探究任務模式」後，依照題目操作砲台並記錄數據。右側填答欄可輸入觀察結果，完成後可列印學習單 PDF。</p>
+          <p data-en="<strong>Predicted trajectory:</strong> The gray dashed line predicts the projectile’s path from the current angle, initial speed and gravitational acceleration. Compare it with the orange trajectory after firing."><strong>預測軌跡輔助線：</strong>灰色虛線會依照目前角度、初速度與重力加速度預測砲彈路徑，可用來和實際發射後的橘色軌跡比較。</p>
+          <p data-en="<strong>Vector display:</strong> Turn the velocity and acceleration arrows on or off to see how each quantity changes during the flight."><strong>向量顯示：</strong>可依需求開啟或關閉速度與加速度箭頭，觀察不同物理量在飛行過程中的變化。</p>
+          <p data-en="<strong>Hit detection mode:</strong> Precision mode uses the point-particle model common in high-school physics: a hit counts only when the projectile’s center of mass enters the target area. Game mode treats the projectile as an object with a radius: a hit counts as soon as its outer edge touches the target area. Precision mode is recommended for the inquiry tasks; in free exploration you can switch to game mode for fun."><strong>命中判定模式：</strong>精準模式以高中物理常用的「質點模型」為基礎，當砲彈質量中心進入標靶範圍時才算命中；遊戲模式則把砲彈視為具有半徑的物體，當砲彈外緣碰到標靶範圍時即算命中。建議進行探究任務時使用精準模式，自由探索時可切換遊戲模式增加挑戰趣味。</p>
         </div>
       </details>
 
       <details class="info-details" open>
-        <summary>物理概念整理</summary>
+        <summary data-en="Physics summary">物理概念整理</summary>
         <div class="info-content">
-          <p>斜拋運動可以拆成水平與鉛直兩個方向分析。水平方向近似等速度運動；鉛直方向受到重力影響，做等加速度運動。</p>
+          <p data-en="Projectile motion can be analyzed separately in the horizontal and vertical directions. The horizontal motion has approximately constant velocity; the vertical motion is affected by gravity and has constant acceleration.">斜拋運動可以拆成水平與鉛直兩個方向分析。水平方向近似等速度運動；鉛直方向受到重力影響，做等加速度運動。</p>
           <ul class="concept-list">
-            <li>水平方向速度 v<sub>x</sub> 近似保持不變。</li>
-            <li>鉛直方向速度 v<sub>y</sub> 會受到重力影響而改變。</li>
-            <li>最高點時 v<sub>y</sub> = 0，但 v<sub>x</sub> 仍存在。</li>
-            <li>相同初速度下，約 45° 可得到最大水平射程。</li>
-            <li>互補角 θ 與 90°−θ 會得到相同水平射程。</li>
-            <li>重力加速度越小，飛行時間與射程通常越大。</li>
+            <li data-en="The horizontal velocity v<sub>x</sub> stays approximately constant.">水平方向速度 v<sub>x</sub> 近似保持不變。</li>
+            <li data-en="The vertical velocity v<sub>y</sub> changes because of gravity.">鉛直方向速度 v<sub>y</sub> 會受到重力影響而改變。</li>
+            <li data-en="At the highest point v<sub>y</sub> = 0, but v<sub>x</sub> is still present.">最高點時 v<sub>y</sub> = 0，但 v<sub>x</sub> 仍存在。</li>
+            <li data-en="For the same initial speed, an angle of about 45° gives the maximum horizontal range.">相同初速度下，約 45° 可得到最大水平射程。</li>
+            <li data-en="Complementary angles θ and 90°−θ give the same horizontal range.">互補角 θ 與 90°−θ 會得到相同水平射程。</li>
+            <li data-en="The smaller the gravitational acceleration, the longer the flight time and range usually are.">重力加速度越小，飛行時間與射程通常越大。</li>
           </ul>
 
           <div class="formula">
             V<sub>x</sub>(t=0) = v₀ cosθ<br />
             V<sub>y</sub>(t=0) = v₀ sinθ<br />
             X(t) = v<sub>x</sub>t<br />
-            Y(t) = v<sub>y</sub>t − 1/2 gt²<br />
+            Y(t) = v₀ sinθ · t − 1/2 gt²<br />
             T = 2v₀ sinθ / g
           </div>
 
           <div class="color-key">
-            <div class="key-item vx">綠色：v<sub>x</sub> 水平速度</div>
-            <div class="key-item vy">紫色：v<sub>y</sub> 鉛直速度</div>
-            <div class="key-item vt">藍色：v<sub>t</sub> 切線速度</div>
-            <div class="key-item g">紅色：g 重力加速度</div>
-            <div class="key-item at">橘色：a<sub>t</sub> 切線加速度</div>
-            <div class="key-item an">黃色：a<sub>n</sub> 法線加速度</div>
+            <div class="key-item vx" data-en="Green: v<sub>x</sub>, horizontal velocity">綠色：v<sub>x</sub> 水平速度</div>
+            <div class="key-item vy" data-en="Purple: v<sub>y</sub>, vertical velocity">紫色：v<sub>y</sub> 鉛直速度</div>
+            <div class="key-item vt" data-en="Blue: v<sub>t</sub>, tangential velocity">藍色：v<sub>t</sub> 切線速度</div>
+            <div class="key-item g" data-en="Red: g, gravitational acceleration">紅色：g 重力加速度</div>
+            <div class="key-item at" data-en="Orange: a<sub>t</sub>, tangential acceleration">橘色：a<sub>t</sub> 切線加速度</div>
+            <div class="key-item an" data-en="Yellow: a<sub>n</sub>, normal acceleration">黃色：a<sub>n</sub> 法線加速度</div>
           </div>
         </div>
       </details>
     </section>
   </main>
 
+  <script>
+    if (isEn) {
+      document.documentElement.lang = 'en';
+      document.title = 'Projectile Motion Challenge';
+      document.querySelectorAll('[data-en]').forEach(el => { el.innerHTML = el.dataset.en; });
+      ['title', 'placeholder', 'aria-label'].forEach(a => document.querySelectorAll(`[data-en-${a}]`)
+        .forEach(el => el.setAttribute(a, el.getAttribute(`data-en-${a}`))));
+    }
+  </script>
   <script>
     const canvas = document.getElementById('world');
     const ctx = canvas.getContext('2d');
@@ -1418,48 +1471,48 @@
     let currentTargetOptionIndex = 0;
     const inquiryTasks = [
       {
-        title: '第一題：初速度與射程觀察',
-        question: '固定發射角度為 45°，請依序將初速度設定為 20、30、40 m/s 並發射，觀察砲彈落地的水平距離如何改變。本題不需要標靶，請直接觀察落地水平距離並完成紀錄。',
-        speed: 20, speedLabel: '20、30、40 m/s', angle: 45, gravity: 10, noTarget: true,
+        title: tr('第一題：初速度與射程觀察', 'Task 1: Initial Speed and Range'),
+        question: tr('固定發射角度為 45°，請依序將初速度設定為 20、30、40 m/s 並發射，觀察砲彈落地的水平距離如何改變。本題不需要標靶，請直接觀察落地水平距離並完成紀錄。', 'Keep the launch angle at 45°. Set the initial speed to 20, 30 and 40 m/s in turn, fire each time, and observe how the horizontal landing distance changes. No target is needed; just read the landing distance and record it.'),
+        speed: 20, speedLabel: tr('20、30、40 m/s', '20, 30, 40 m/s'), angle: 45, gravity: 10, noTarget: true,
         fields: [
-          { id:'range20', label:'觀察紀錄：初速度 20 m/s 時，水平距離（m）', type:'number' },
-          { id:'range30', label:'觀察紀錄：初速度 30 m/s 時，水平距離（m）', type:'number' },
-          { id:'range40', label:'觀察紀錄：初速度 40 m/s 時，水平距離（m）', type:'number' },
-          { id:'speedLargeTrend', label:'1. 角度固定時，初速度越大，水平距離越', type:'radio', options:['遠','近'] },
-          { id:'speedSmallTrend', label:'2. 角度固定時，初速度越小，水平距離越', type:'radio', options:['遠','近'] }
+          { id:'range20', label:tr('觀察紀錄：初速度 20 m/s 時，水平距離（m）', 'Record: horizontal distance at initial speed 20 m/s (m)'), type:'number' },
+          { id:'range30', label:tr('觀察紀錄：初速度 30 m/s 時，水平距離（m）', 'Record: horizontal distance at initial speed 30 m/s (m)'), type:'number' },
+          { id:'range40', label:tr('觀察紀錄：初速度 40 m/s 時，水平距離（m）', 'Record: horizontal distance at initial speed 40 m/s (m)'), type:'number' },
+          { id:'speedLargeTrend', label:tr('1. 角度固定時，初速度越大，水平距離越', '1. At a fixed angle, a greater initial speed makes the horizontal distance'), type:'radio', options:[tr('遠', 'longer'), tr('近', 'shorter')] },
+          { id:'speedSmallTrend', label:tr('2. 角度固定時，初速度越小，水平距離越', '2. At a fixed angle, a smaller initial speed makes the horizontal distance'), type:'radio', options:[tr('遠', 'longer'), tr('近', 'shorter')] }
         ]
       },
       {
-        title: '第二題：最大射程角度探究',
-        question: '在相同初速度下，哪一個發射角度可以讓砲彈飛得最遠？請自行在 0°～90° 之間調整角度，用兩組初速度分別測試，找出射程最大的角度並記錄最大水平距離。本題不需要標靶。',
-        speed: 30, speedLabel: '30、40 m/s', angle: null, angleLabel: '0°～90° 自行測試', gravity: 10, noTarget: true,
+        title: tr('第二題：最大射程角度探究', 'Task 2: Finding the Angle for Maximum Range'),
+        question: tr('在相同初速度下，哪一個發射角度可以讓砲彈飛得最遠？請自行在 0°～90° 之間調整角度，用兩組初速度分別測試，找出射程最大的角度並記錄最大水平距離。本題不需要標靶。', 'For the same initial speed, which launch angle sends the projectile farthest? Vary the angle between 0° and 90°, test with each of the two initial speeds, find the angle with the greatest range, and record the maximum horizontal distance. No target is needed.'),
+        speed: 30, speedLabel: tr('30、40 m/s', '30, 40 m/s'), angle: null, angleLabel: tr('0°～90° 自行測試', '0°–90°, your choice'), gravity: 10, noTarget: true,
         fields: [
-          { id:'v30BestAngle', label:'v₀=30 m/s 時，你找到的最大射程角度（度）', type:'number' },
-          { id:'v30BestRange', label:'v₀=30 m/s 時，最大水平距離（m）', type:'number' },
-          { id:'v40BestAngle', label:'v₀=40 m/s 時，你找到的最大射程角度（度）', type:'number' },
-          { id:'v40BestRange', label:'v₀=40 m/s 時，最大水平距離（m）', type:'number' },
-          { id:'overallBestAngle', label:'兩組不同初速度下，最大射程角度約為（度）', type:'number' }
+          { id:'v30BestAngle', label:tr('v₀=30 m/s 時，你找到的最大射程角度（度）', 'v₀ = 30 m/s: angle you found for maximum range (degrees)'), type:'number' },
+          { id:'v30BestRange', label:tr('v₀=30 m/s 時，最大水平距離（m）', 'v₀ = 30 m/s: maximum horizontal distance (m)'), type:'number' },
+          { id:'v40BestAngle', label:tr('v₀=40 m/s 時，你找到的最大射程角度（度）', 'v₀ = 40 m/s: angle you found for maximum range (degrees)'), type:'number' },
+          { id:'v40BestRange', label:tr('v₀=40 m/s 時，最大水平距離（m）', 'v₀ = 40 m/s: maximum horizontal distance (m)'), type:'number' },
+          { id:'overallBestAngle', label:tr('兩組不同初速度下，最大射程角度約為（度）', 'For both initial speeds, the angle for maximum range is about (degrees)'), type:'number' }
         ]
       },
       {
-        title: '第三題：三標靶互補角挑戰',
-        question: '固定初速度，分別挑戰三個不同距離的地面標靶。請點選下方標靶選項載入題目，並由小到大填入每個標靶可以命中的兩個角度，觀察兩個角度相加是否有規律。',
+        title: tr('第三題：三標靶互補角挑戰', 'Task 3: Three Targets and Complementary Angles'),
+        question: tr('固定初速度，分別挑戰三個不同距離的地面標靶。請點選下方標靶選項載入題目，並由小到大填入每個標靶可以命中的兩個角度，觀察兩個角度相加是否有規律。', 'Keep the initial speed fixed and aim at three ground targets at different distances. Click a target below to load it. For each target, enter the two angles that hit it, smaller one first, and look for a pattern in their sum.'),
         speed: 40, angle: null, gravity: 10, targetX: 80, targetY: 0,
         targetOptions: [
-          { label:'標靶 A', x:80, y:0, expectedSmall:15, expectedLarge:75 },
-          { label:'標靶 B', x:120, y:0, expectedSmall:24.3, expectedLarge:65.7 },
-          { label:'標靶 C', x:150, y:0, expectedSmall:34.8, expectedLarge:55.2 }
+          { label:tr('標靶 A', 'Target A'), x:80, y:0, expectedSmall:15, expectedLarge:75 },
+          { label:tr('標靶 B', 'Target B'), x:120, y:0, expectedSmall:24.3, expectedLarge:65.7 },
+          { label:tr('標靶 C', 'Target C'), x:150, y:0, expectedSmall:34.8, expectedLarge:55.2 }
         ],
         fields: [
-          { id:'targetASmall', label:'標靶 A：較小命中角度（度）', type:'number' },
-          { id:'targetALarge', label:'標靶 A：較大命中角度（度）', type:'number' },
-          { id:'targetASum', label:'標靶 A：兩角相加（度）', type:'number' },
-          { id:'targetBSmall', label:'標靶 B：較小命中角度（度）', type:'number' },
-          { id:'targetBLarge', label:'標靶 B：較大命中角度（度）', type:'number' },
-          { id:'targetBSum', label:'標靶 B：兩角相加（度）', type:'number' },
-          { id:'targetCSmall', label:'標靶 C：較小命中角度（度）', type:'number' },
-          { id:'targetCLarge', label:'標靶 C：較大命中角度（度）', type:'number' },
-          { id:'targetCSum', label:'標靶 C：兩角相加（度）', type:'number' }
+          { id:'targetASmall', label:tr('標靶 A：較小命中角度（度）', 'Target A: smaller angle that hits (degrees)'), type:'number' },
+          { id:'targetALarge', label:tr('標靶 A：較大命中角度（度）', 'Target A: larger angle that hits (degrees)'), type:'number' },
+          { id:'targetASum', label:tr('標靶 A：兩角相加（度）', 'Target A: sum of the two angles (degrees)'), type:'number' },
+          { id:'targetBSmall', label:tr('標靶 B：較小命中角度（度）', 'Target B: smaller angle that hits (degrees)'), type:'number' },
+          { id:'targetBLarge', label:tr('標靶 B：較大命中角度（度）', 'Target B: larger angle that hits (degrees)'), type:'number' },
+          { id:'targetBSum', label:tr('標靶 B：兩角相加（度）', 'Target B: sum of the two angles (degrees)'), type:'number' },
+          { id:'targetCSmall', label:tr('標靶 C：較小命中角度（度）', 'Target C: smaller angle that hits (degrees)'), type:'number' },
+          { id:'targetCLarge', label:tr('標靶 C：較大命中角度（度）', 'Target C: larger angle that hits (degrees)'), type:'number' },
+          { id:'targetCSum', label:tr('標靶 C：兩角相加（度）', 'Target C: sum of the two angles (degrees)'), type:'number' }
         ]
       }
     ];
@@ -1493,19 +1546,24 @@
       const x = Number(targetXInput.value);
       const y = Number(targetYInput.value);
       if (!Number.isFinite(x) || !Number.isFinite(y)) {
-        statusText.textContent = '請輸入有效的標靶 x、y 座標。';
+        statusText.textContent = tr('請輸入有效的標靶 x、y 座標。', 'Please enter valid x and y coordinates for the target.');
         return;
       }
       const safeX = Math.max(0, Math.min(xMax, x));
       const safeY = Math.max(0, Math.min(yMax, y));
       setTargetWorld(safeX, safeY);
-      statusText.textContent = `已將標靶設定到 (${safeX.toFixed(0)} m, ${safeY.toFixed(0)} m)。`;
+      statusText.textContent = tr(`已將標靶設定到 (${safeX.toFixed(0)} m, ${safeY.toFixed(0)} m)。`, `Target set to (${safeX.toFixed(0)} m, ${safeY.toFixed(0)} m).`);
       draw();
     }
 
     function setInputValue(input, value) {
       input.value = value;
       input.dispatchEvent(new Event('input'));
+    }
+
+    // 畫布縮小顯示時（手機）放大文字與線條，維持可讀；一般螢幕為 1
+    function zoom() {
+      return Math.max(1, Math.min(2.6, 0.75 * canvas.width / (canvas.clientWidth || canvas.width)));
     }
 
     function drawPredictionPath() {
@@ -1515,10 +1573,11 @@
       const vx = speed * Math.cos(angle);
       const vy0 = speed * Math.sin(angle);
       if (vx <= 0 || speed <= 0) return;
+      const z = zoom();
       ctx.save();
-      ctx.setLineDash([8, 8]);
+      ctx.setLineDash([8 * z, 8 * z]);
       ctx.strokeStyle = 'rgba(71, 85, 105, 0.65)';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2 * z;
       ctx.beginPath();
       let started = false;
       const totalTime = vy0 > 0 ? (2 * vy0 / g) : 1;
@@ -1533,9 +1592,17 @@
         else ctx.lineTo(p.x, p.y);
       }
       ctx.stroke();
-      ctx.font = 'bold 13px sans-serif';
+      // 標籤放在砲管（長 50 + 圓端 6）碰不到的右側，並加淺色外框以免與軌跡混在一起
+      const label = tr('預測軌跡', 'Predicted trajectory');
+      ctx.setLineDash([]);
+      ctx.font = `bold ${13 * z}px sans-serif`;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 4 * z;
+      ctx.strokeStyle = 'rgba(240, 253, 244, 0.9)';
+      ctx.strokeText(label, cannon.x + 64, groundY - 12);
       ctx.fillStyle = '#475569';
-      ctx.fillText('預測軌跡', cannon.x + 18, groundY - 28);
+      ctx.fillText(label, cannon.x + 64, groundY - 12);
+      keepClear(cannon.x + 64, groundY - 12 - 13 * z, ctx.measureText(label).width, 17 * z);
       ctx.restore();
     }
 
@@ -1581,19 +1648,19 @@
       updateInquiryModeButtons();
       taskTitle.textContent = task.title;
       taskQuestion.textContent = task.question;
-      taskSpeed.textContent = task.speedLabel ? `初速度：${task.speedLabel}` : `初速度：${task.speed} m/s`;
-      taskAngle.textContent = task.angleLabel ? `角度：${task.angleLabel}` : (task.angle === null ? '角度：學生自行調整' : `角度：${task.angle}°`);
-      taskGravity.textContent = `重力：${task.gravity} m/s²`;
+      taskSpeed.textContent = task.speedLabel ? tr(`初速度：${task.speedLabel}`, `Initial speed: ${task.speedLabel}`) : tr(`初速度：${task.speed} m/s`, `Initial speed: ${task.speed} m/s`);
+      taskAngle.textContent = task.angleLabel ? tr(`角度：${task.angleLabel}`, `Angle: ${task.angleLabel}`) : (task.angle === null ? tr('角度：學生自行調整', 'Angle: your choice') : tr(`角度：${task.angle}°`, `Angle: ${task.angle}°`));
+      taskGravity.textContent = tr(`重力：${task.gravity} m/s²`, `Gravity: ${task.gravity} m/s²`);
       const activeTarget = task.targetOptions ? task.targetOptions[currentTargetOptionIndex] : task;
       if (task.noTarget) {
-        taskTarget.textContent = '標靶：本題不使用，請觀察落地水平距離';
+        taskTarget.textContent = tr('標靶：本題不使用，請觀察落地水平距離', 'Target: not used; observe the horizontal landing distance');
         taskTargetButtons.innerHTML = '';
       } else {
         taskTarget.textContent = task.targetOptions
-          ? `目前標靶：${activeTarget.label} (${activeTarget.x} m, ${activeTarget.y} m)`
-          : `標靶：(${task.targetX} m, ${task.targetY} m)`;
+          ? tr(`目前標靶：${activeTarget.label} (${activeTarget.x} m, ${activeTarget.y} m)`, `Current target: ${activeTarget.label} (${activeTarget.x} m, ${activeTarget.y} m)`)
+          : tr(`標靶：(${task.targetX} m, ${task.targetY} m)`, `Target: (${task.targetX} m, ${task.targetY} m)`);
         taskTargetButtons.innerHTML = task.targetOptions ? task.targetOptions.map((opt, i) =>
-          `<button type="button" class="${i === currentTargetOptionIndex ? 'active' : ''}" onclick="loadTaskTargetOption(${i})">${opt.label}：(${opt.x}, ${opt.y})</button>`
+          `<button type="button" class="${i === currentTargetOptionIndex ? 'active' : ''}" onclick="loadTaskTargetOption(${i})">${opt.label}${tr('：', ': ')}(${opt.x}, ${opt.y})</button>`
         ).join('') : '';
       }
       setInputValue(speedInput, task.speed);
@@ -1609,17 +1676,17 @@
           return `<div class="question-block"><p>${f.label}</p><div class="radio-options">${options}</div></div>`;
         }
         if (f.type === 'select') {
-          const options = (f.options || []).map(opt => `<option value="${opt}" ${String(value) === String(opt) ? 'selected' : ''}>${opt || '請選擇'}</option>`).join('');
+          const options = (f.options || []).map(opt => `<option value="${opt}" ${String(value) === String(opt) ? 'selected' : ''}>${opt || tr('請選擇', 'Select')}</option>`).join('');
           return `<label>${f.label}</label><select id="${f.id}">${options}</select>`;
         }
-        return `<label>${f.label}</label><input id="${f.id}" type="${f.type}" step="0.01" value="${value}">`;
+        return `<label for="${f.id}">${f.label}</label><input id="${f.id}" type="${f.type}" step="0.01" value="${value}">`;
       }).join('');
       observationInput.value = taskResults[currentTaskIndex]?.observation ?? '';
       taskFeedback.textContent = currentTaskIndex === 0
-        ? '請依序設定初速度 20、30、40 m/s，分別發射後記錄落地水平距離，並完成兩個選擇題。'
+        ? tr('請依序設定初速度 20、30、40 m/s，分別發射後記錄落地水平距離，並完成兩個選擇題。', 'Set the initial speed to 20, 30 and 40 m/s in turn, fire and record each horizontal landing distance, then answer the two multiple-choice questions.')
         : (currentTaskIndex === 1
-          ? '請分別設定 v₀=30、40 m/s，自行調整 0°～90° 的角度，找出射程最大的角度與距離。'
-          : '請先觀察預測軌跡，調整參數後發射，命中後填答。');
+          ? tr('請分別設定 v₀=30、40 m/s，自行調整 0°～90° 的角度，找出射程最大的角度與距離。', 'Set v₀ = 30 and 40 m/s in turn, vary the angle between 0° and 90°, and find the angle and distance of maximum range.')
+          : tr('請先觀察預測軌跡，調整參數後發射，命中後填答。', 'Look at the predicted trajectory first, adjust the settings and fire. Fill in your answers after you hit the target.'));
       taskFeedback.className = '';
       lastHitInfo = null;
       lastLandingInfo = null;
@@ -1633,13 +1700,13 @@
       targetVisible = true;
       currentTargetOptionIndex = Math.max(0, Math.min(task.targetOptions.length - 1, optionIndex));
       const opt = task.targetOptions[currentTargetOptionIndex];
-      taskTarget.textContent = `目前標靶：${opt.label} (${opt.x} m, ${opt.y} m)`;
+      taskTarget.textContent = tr(`目前標靶：${opt.label} (${opt.x} m, ${opt.y} m)`, `Current target: ${opt.label} (${opt.x} m, ${opt.y} m)`);
       taskTargetButtons.querySelectorAll('button').forEach((btn, i) => btn.classList.toggle('active', i === currentTargetOptionIndex));
       setTargetWorld(opt.x, opt.y);
       lastHitInfo = null;
       lastLandingInfo = null;
       reset();
-      statusText.textContent = `已載入${opt.label}，請調整角度讓砲彈質點中心命中標靶。`;
+      statusText.textContent = tr(`已載入${opt.label}，請調整角度讓砲彈質點中心命中標靶。`, `${opt.label} loaded. Adjust the angle so that the projectile’s center hits the target.`);
     }
 
     window.loadTaskTargetOption = loadTaskTargetOption;
@@ -1667,22 +1734,22 @@
     function validateTask() {
       const answers = getTaskAnswers();
       const obs = observationInput.value.trim();
-      if (obs.length < 8) return { ok:false, msg:'請先填寫至少一句觀察敘述。' };
+      if (obs.length < 8) return { ok:false, msg:tr('請先填寫至少一句觀察敘述。', 'Please write at least one sentence of observations first.') };
 
       if (currentTaskIndex === 0) {
-        if (!near(answers.range20, 40, 5)) return { ok:false, msg:'初速度 20 m/s 時，水平距離約為 40 m。請再次操作並修正紀錄。' };
-        if (!near(answers.range30, 90, 5)) return { ok:false, msg:'初速度 30 m/s 時，水平距離約為 90 m。請再次操作並修正紀錄。' };
-        if (!near(answers.range40, 160, 5)) return { ok:false, msg:'初速度 40 m/s 時，水平距離約為 160 m。請再次操作並修正紀錄。' };
-        if (answers.speedLargeTrend !== '遠') return { ok:false, msg:'第 1 小題請選「遠」：角度固定時，初速度越大，水平距離越遠。' };
-        if (answers.speedSmallTrend !== '近') return { ok:false, msg:'第 2 小題請選「近」：角度固定時，初速度越小，水平距離越近。' };
+        if (!near(answers.range20, 40, 5)) return { ok:false, msg:tr('初速度 20 m/s 時，水平距離約為 40 m。請再次操作並修正紀錄。', 'At an initial speed of 20 m/s, the horizontal distance is about 40 m. Try again and correct your record.') };
+        if (!near(answers.range30, 90, 5)) return { ok:false, msg:tr('初速度 30 m/s 時，水平距離約為 90 m。請再次操作並修正紀錄。', 'At an initial speed of 30 m/s, the horizontal distance is about 90 m. Try again and correct your record.') };
+        if (!near(answers.range40, 160, 5)) return { ok:false, msg:tr('初速度 40 m/s 時，水平距離約為 160 m。請再次操作並修正紀錄。', 'At an initial speed of 40 m/s, the horizontal distance is about 160 m. Try again and correct your record.') };
+        if (answers.speedLargeTrend !== tr('遠', 'longer')) return { ok:false, msg:tr('第 1 小題請選「遠」：角度固定時，初速度越大，水平距離越遠。', 'For question 1, choose “longer”: at a fixed angle, a greater initial speed gives a longer horizontal distance.') };
+        if (answers.speedSmallTrend !== tr('近', 'shorter')) return { ok:false, msg:tr('第 2 小題請選「近」：角度固定時，初速度越小，水平距離越近。', 'For question 2, choose “shorter”: at a fixed angle, a smaller initial speed gives a shorter horizontal distance.') };
       }
 
       if (currentTaskIndex === 1) {
-        if (!near(answers.v30BestAngle, 45, 3)) return { ok:false, msg:'v₀=30 m/s 時，最大射程角度約為 45°。請在 0°～90° 之間多試幾次後修正。' };
-        if (!near(answers.v30BestRange, 90, 6)) return { ok:false, msg:'v₀=30 m/s、θ約45° 時，最大水平距離約為 90 m。' };
-        if (!near(answers.v40BestAngle, 45, 3)) return { ok:false, msg:'v₀=40 m/s 時，最大射程角度約為 45°。請在 0°～90° 之間多試幾次後修正。' };
-        if (!near(answers.v40BestRange, 160, 7)) return { ok:false, msg:'v₀=40 m/s、θ約45° 時，最大水平距離約為 160 m。' };
-        if (!near(answers.overallBestAngle, 45, 3)) return { ok:false, msg:'綜合兩組初速度，可以發現最大射程角度約為 45°。' };
+        if (!near(answers.v30BestAngle, 45, 3)) return { ok:false, msg:tr('v₀=30 m/s 時，最大射程角度約為 45°。請在 0°～90° 之間多試幾次後修正。', 'At v₀ = 30 m/s, the angle for maximum range is about 45°. Try a few more angles between 0° and 90° and correct your answer.') };
+        if (!near(answers.v30BestRange, 90, 6)) return { ok:false, msg:tr('v₀=30 m/s、θ約45° 時，最大水平距離約為 90 m。', 'At v₀ = 30 m/s and θ ≈ 45°, the maximum horizontal distance is about 90 m.') };
+        if (!near(answers.v40BestAngle, 45, 3)) return { ok:false, msg:tr('v₀=40 m/s 時，最大射程角度約為 45°。請在 0°～90° 之間多試幾次後修正。', 'At v₀ = 40 m/s, the angle for maximum range is about 45°. Try a few more angles between 0° and 90° and correct your answer.') };
+        if (!near(answers.v40BestRange, 160, 7)) return { ok:false, msg:tr('v₀=40 m/s、θ約45° 時，最大水平距離約為 160 m。', 'At v₀ = 40 m/s and θ ≈ 45°, the maximum horizontal distance is about 160 m.') };
+        if (!near(answers.overallBestAngle, 45, 3)) return { ok:false, msg:tr('綜合兩組初速度，可以發現最大射程角度約為 45°。', 'Comparing the two initial speeds shows that the angle for maximum range is about 45°.') };
       }
 
       if (currentTaskIndex === 2) {
@@ -1698,23 +1765,23 @@
         const hasHitA = taskHitRecords[2].some(h => Math.abs(h.targetX - 80) < 0.5);
         const hasHitB = taskHitRecords[2].some(h => Math.abs(h.targetX - 120) < 0.5);
         const hasHitC = taskHitRecords[2].some(h => Math.abs(h.targetX - 150) < 0.5);
-        if (!hasHitA || !hasHitB || !hasHitC) return { ok:false, msg:'請先分別點選並載入標靶 A、B、C，實際命中三個標靶後再送出。' };
+        if (!hasHitA || !hasHitB || !hasHitC) return { ok:false, msg:tr('請先分別點選並載入標靶 A、B、C，實際命中三個標靶後再送出。', 'Load targets A, B and C one at a time and hit all three before submitting.') };
         const okA = near(aSmall, 15, 3) && near(aLarge, 75, 3) && aSmall < aLarge && near(sumA, 90, 3);
         const okB = near(bSmall, 24.3, 3) && near(bLarge, 65.7, 3) && bSmall < bLarge && near(sumB, 90, 3);
         const okC = near(cSmall, 34.8, 3) && near(cLarge, 55.2, 3) && cSmall < cLarge && near(sumC, 90, 3);
-        if (!okA) return { ok:false, msg:'標靶 A 的合理答案約為 15°、75°，兩角相加約 90°，請由小到大填寫。' };
-        if (!okB) return { ok:false, msg:'標靶 B 的合理答案約為 24°、66°，兩角相加約 90°，請由小到大填寫。' };
-        if (!okC) return { ok:false, msg:'標靶 C 的合理答案約為 35°、55°，兩角相加約 90°，請由小到大填寫。' };
+        if (!okA) return { ok:false, msg:tr('標靶 A 的合理答案約為 15°、75°，兩角相加約 90°，請由小到大填寫。', 'For target A, reasonable answers are about 15° and 75°, with a sum of about 90°. Enter the smaller angle first.') };
+        if (!okB) return { ok:false, msg:tr('標靶 B 的合理答案約為 24°、66°，兩角相加約 90°，請由小到大填寫。', 'For target B, reasonable answers are about 24° and 66°, with a sum of about 90°. Enter the smaller angle first.') };
+        if (!okC) return { ok:false, msg:tr('標靶 C 的合理答案約為 35°、55°，兩角相加約 90°，請由小到大填寫。', 'For target C, reasonable answers are about 35° and 55°, with a sum of about 90°. Enter the smaller angle first.') };
       }
-      return { ok:true, msg:'本題完成！可以進入下一題。' };
+      return { ok:true, msg:tr('本題完成！可以進入下一題。', 'Task complete! You can go on to the next one.') };
     }
 
     function updateTaskSummaries() {
       for (let i = 0; i < taskResults.length; i++) {
         const box = document.getElementById(`summary${i}`);
         if (!box) continue;
-        if (!taskResults[i]) box.textContent = '尚未完成';
-        else box.innerHTML = `<span class="success-msg">✓ 已完成</span><br>觀察：${taskResults[i].observation}`;
+        if (!taskResults[i]) box.textContent = tr('尚未完成', 'Not completed');
+        else box.innerHTML = `<span class="success-msg">✓ ${tr('已完成', 'Completed')}</span><br>${tr('觀察：', 'Observations: ')}${taskResults[i].observation}`;
       }
       printPdfBtn.style.display = taskResults.every(Boolean) ? 'block' : 'none';
     }
@@ -1728,36 +1795,36 @@
         title: inquiryTasks[currentTaskIndex].title,
         question: inquiryTasks[currentTaskIndex].question,
         condition: currentTaskIndex === 0
-          ? `θ=${inquiryTasks[currentTaskIndex].angle}°，g=${inquiryTasks[currentTaskIndex].gravity} m/s²，分別測試 v₀=20、30、40 m/s`
+          ? tr(`θ=${inquiryTasks[currentTaskIndex].angle}°，g=${inquiryTasks[currentTaskIndex].gravity} m/s²，分別測試 v₀=20、30、40 m/s`, `θ = ${inquiryTasks[currentTaskIndex].angle}°, g = ${inquiryTasks[currentTaskIndex].gravity} m/s², tested at v₀ = 20, 30 and 40 m/s`)
           : (currentTaskIndex === 1
-            ? `g=${inquiryTasks[currentTaskIndex].gravity} m/s²，分別用 v₀=30、40 m/s 在 0°～90° 間自行測試，找出最大射程角度`
-            : `v₀=${inquiryTasks[currentTaskIndex].speed} m/s，θ=自行調整，g=${inquiryTasks[currentTaskIndex].gravity} m/s²，標靶 A=(80,0)，標靶 B=(120,0)，標靶 C=(150,0)`),
+            ? tr(`g=${inquiryTasks[currentTaskIndex].gravity} m/s²，分別用 v₀=30、40 m/s 在 0°～90° 間自行測試，找出最大射程角度`, `g = ${inquiryTasks[currentTaskIndex].gravity} m/s², v₀ = 30 and 40 m/s, angles from 0° to 90° of your choice, to find the angle for maximum range`)
+            : tr(`v₀=${inquiryTasks[currentTaskIndex].speed} m/s，θ=自行調整，g=${inquiryTasks[currentTaskIndex].gravity} m/s²，標靶 A=(80,0)，標靶 B=(120,0)，標靶 C=(150,0)`, `v₀ = ${inquiryTasks[currentTaskIndex].speed} m/s, θ = your choice, g = ${inquiryTasks[currentTaskIndex].gravity} m/s², target A = (80,0), target B = (120,0), target C = (150,0)`)),
         answers: getTaskAnswers(),
         observation: observationInput.value.trim(),
         hit: lastHitInfo || lastLandingInfo
       };
       updateTaskSummaries();
       if (currentTaskIndex < inquiryTasks.length - 1) {
-        taskFeedback.textContent = '本題完成！請按「下一題」繼續。';
+        taskFeedback.textContent = tr('本題完成！請按「下一題」繼續。', 'Task complete! Press “Next” to continue.');
       } else {
-        taskFeedback.textContent = '所有題目完成後，可以列印學習單 PDF。';
+        taskFeedback.textContent = tr('所有題目完成後，可以列印學習單 PDF。', 'Once all tasks are complete, you can print the worksheet as a PDF.');
       }
     }
 
     function buildPrintSheet() {
-      const now = new Date().toLocaleDateString('zh-TW');
-      let html = `<h1>斜拋運動砲台命中挑戰 探究學習單</h1><p>姓名：____________　班級：____________　日期：${now}</p>`;
+      const now = new Date().toLocaleDateString(tr('zh-TW', 'en-US'));
+      let html = tr(`<h1>斜拋運動砲台命中挑戰 探究學習單</h1><p>姓名：____________　班級：____________　日期：${now}</p>`, `<h1>Projectile Motion Challenge: Inquiry Worksheet</h1><p>Name: ____________　Class: ____________　Date: ${now}</p>`);
       taskResults.forEach((r, i) => {
-        html += `<h2>${r.title}</h2><p><strong>探究問題：</strong>${r.question}</p><p><strong>任務條件：</strong>${r.condition}</p><table><tr><th>填答項目</th><th>學生紀錄</th></tr>`;
+        html += tr(`<h2>${r.title}</h2><p><strong>探究問題：</strong>${r.question}</p><p><strong>任務條件：</strong>${r.condition}</p><table><tr><th>填答項目</th><th>學生紀錄</th></tr>`, `<h2>${r.title}</h2><p><strong>Question: </strong>${r.question}</p><p><strong>Conditions: </strong>${r.condition}</p><table><tr><th>Item</th><th>Student record</th></tr>`);
         const taskMeta = inquiryTasks[i];
         for (const field of taskMeta.fields) {
           const value = r.answers[field.id] ?? '';
           html += `<tr><td>${field.label}</td><td>${value}</td></tr>`;
         }
-        if (r.hit) html += `<tr><td>操作紀錄</td><td>角度 ${r.hit.angle.toFixed(2)}°，初速度 ${r.hit.speed.toFixed(2)} m/s，時間 ${r.hit.time.toFixed(2)} s</td></tr>`;
-        html += `</table><p><strong>觀察敘述：</strong>${r.observation}</p>`;
+        if (r.hit) html += tr(`<tr><td>操作紀錄</td><td>角度 ${r.hit.angle.toFixed(2)}°，初速度 ${r.hit.speed.toFixed(2)} m/s，時間 ${r.hit.time.toFixed(2)} s</td></tr>`, `<tr><td>Launch record</td><td>Angle ${r.hit.angle.toFixed(2)}°, initial speed ${r.hit.speed.toFixed(2)} m/s, time ${r.hit.time.toFixed(2)} s</td></tr>`);
+        html += tr(`</table><p><strong>觀察敘述：</strong>${r.observation}</p>`, `</table><p><strong>Observations: </strong>${r.observation}</p>`);
       });
-      html += `<h2>綜合反思</h2><p>1. 發射角度會如何影響射程？</p><p>____________________________________________________________</p><p>2. 為什麼同一個標靶可能有兩個命中角度？</p><p>____________________________________________________________</p><p>3. 初速度與發射角度分別如何影響斜拋射程？</p><p>____________________________________________________________</p><p>4. 在相同初速度下，最大射程角度約為多少？</p><p>____________________________________________________________</p>`;
+      html += tr(`<h2>綜合反思</h2><p>1. 發射角度會如何影響射程？</p><p>____________________________________________________________</p><p>2. 為什麼同一個標靶可能有兩個命中角度？</p><p>____________________________________________________________</p><p>3. 初速度與發射角度分別如何影響斜拋射程？</p><p>____________________________________________________________</p><p>4. 在相同初速度下，最大射程角度約為多少？</p><p>____________________________________________________________</p>`, `<h2>Reflection</h2><p>1. How does the launch angle affect the range?</p><p>____________________________________________________________</p><p>2. Why can the same target be hit at two different angles?</p><p>____________________________________________________________</p><p>3. How do the initial speed and the launch angle each affect the range?</p><p>____________________________________________________________</p><p>4. For the same initial speed, what is the approximate angle for maximum range?</p><p>____________________________________________________________</p>`);
       printSheet.innerHTML = html;
     }
 
@@ -1771,6 +1838,7 @@
       const vy = speed * Math.sin(rad);
       const totalTime = angle === 0 ? 0 : (2 * vy / g);
       const speedNow0 = Math.sqrt(vx * vx + vy * vy);
+      const at0 = speedNow0 === 0 ? 0 : (-g * vy / speedNow0);
       const an0 = speedNow0 === 0 ? 0 : (g * Math.abs(vx) / speedNow0);
 
       angleText.textContent = angle.toFixed(2) + '°';
@@ -1786,7 +1854,7 @@
       vtText.textContent = speed.toFixed(2) + ' m/s';
       vText.textContent = speed.toFixed(2) + ' m/s';
       gValueText.textContent = g.toFixed(2) + ' m/s²';
-      atText.textContent = '0.00 m/s²';
+      atText.textContent = at0.toFixed(2) + ' m/s²';
       anText.textContent = an0.toFixed(2) + ' m/s²';
 
       draw();
@@ -1874,7 +1942,8 @@
       ctx.save();
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
       ctx.lineWidth = 1;
-      ctx.font = '12px sans-serif';
+      const z = zoom();
+      ctx.font = `${12 * z}px sans-serif`;
       ctx.fillStyle = '#64748b';
 
       const gridStep = 10;
@@ -1889,7 +1958,7 @@
 
         // 刻度完全對齊線（每50m）
         if (xMeter % 50 === 0) {
-          ctx.fillText(xMeter + 'm', x, groundY + 18);
+          ctx.fillText(xMeter + 'm', x, groundY + 18 * z);
         }
       }
 
@@ -1902,7 +1971,7 @@
         ctx.stroke();
 
         if (yMeter % 50 === 0 && yMeter !== 0) {
-          ctx.fillText(yMeter + 'm', 35, y);
+          ctx.fillText(yMeter + 'm', z > 1 ? Math.max(2, cannon.x - 6 - ctx.measureText(yMeter + 'm').width) : 35, y);
         }
       }
 
@@ -1932,6 +2001,9 @@
       ctx.fillStyle = '#111827';
       ctx.fillRect(cannon.x - 30, cannon.y + 12, 60, 12); // 縮小底盤
       ctx.restore();
+
+      keepClear(cannon.x - 30, cannon.y - 20, 60, 44);
+      for (const k of [0.6, 0.8, 1]) keepClear(cannon.x + (endX - cannon.x) * k - 6, cannon.y + (endY - cannon.y) * k - 6, 12, 12);
     }
 
     function drawStarShape(cx, cy, outerRadius, innerRadius, points = 5) {
@@ -1975,8 +2047,13 @@
 
       const w = canvasToWorld(target.x, target.y);
       ctx.fillStyle = '#111827';
-      ctx.font = '14px sans-serif';
-      ctx.fillText(`星星標靶：x=${w.x.toFixed(2)}m, y=${w.y.toFixed(2)}m`, Math.max(10, target.x - 86), target.y - 25);
+      const z = zoom();
+      ctx.font = `${14 * z}px sans-serif`;
+      const label = tr(`星星標靶：x=${w.x.toFixed(2)}m, y=${w.y.toFixed(2)}m`, `Star target: x=${w.x.toFixed(2)}m, y=${w.y.toFixed(2)}m`);
+      const labelRight = canvas.width - 10 - ctx.measureText(label).width; // 文字不超出畫布右緣
+      const labelX = Math.max(10, Math.min(target.x - 86 * z, labelRight));
+      ctx.fillText(label, labelX, target.y - 25);
+      keepClear(labelX, target.y - 25 - 14 * z, ctx.measureText(label).width, 18 * z);
       ctx.restore();
     }
 
@@ -1984,7 +2061,7 @@
       if (path.length < 2) return;
       ctx.save();
       ctx.strokeStyle = '#f97316';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3 * zoom();
       ctx.beginPath();
       ctx.moveTo(path[0].x, path[0].y);
       for (const p of path) ctx.lineTo(p.x, p.y);
@@ -1996,18 +2073,19 @@
       const len = Math.sqrt(vecX * vecX + vecY * vecY);
       if (len < 0.001) return;
 
-      const drawLen = Math.min(95, Math.abs(len) * scaleFactor);
+      const z = zoom();
+      const drawLen = Math.min(95, Math.abs(len) * scaleFactor) * z;
       const ux = vecX / len;
       const uy = vecY / len;
       const endX = startX + ux * drawLen;
       const endY = startY + uy * drawLen;
       const arrowAngle = Math.atan2(uy, ux);
-      const head = 9;
+      const head = 9 * z;
 
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3 * z;
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       ctx.lineTo(endX, endY);
@@ -2020,9 +2098,62 @@
       ctx.closePath();
       ctx.fill();
 
-      ctx.font = 'bold 13px sans-serif';
-      ctx.fillText(label, endX + 6, endY - 6);
       ctx.restore();
+
+      arrowLabels.push({ label, color, startX, startY, endX, endY });
+    }
+
+    // 箭頭都畫完後再放文字：預設在箭頭右上方，會蓋到其他文字、箭頭、砲彈、砲台或超出畫布時，改放旁邊的空位
+    let arrowLabels = [];
+    let clearAreas = []; // 箭頭文字要避開的範圍
+    let labelSpots = {}; // 各文字目前的位置編號：沒被擋住就不換，飛行時文字才不會跳來跳去
+
+    function keepClear(x, y, w, h) {
+      clearAreas.push({ l: x, t: y, r: x + w, b: y + h });
+    }
+
+    function drawArrowLabels() {
+      const z = zoom();
+      const h = 13 * z;
+      const boxes = [];
+      const points = [];
+      for (const a of arrowLabels) {
+        for (let k = 0; k <= 12; k++) points.push([a.startX + (a.endX - a.startX) * k / 12, a.startY + (a.endY - a.startY) * k / 12]);
+      }
+
+      ctx.save();
+      ctx.font = `bold ${h}px sans-serif`;
+      for (const a of arrowLabels) {
+        const w = ctx.measureText(a.label).width;
+        const right = a.endX + 6;
+        const left = a.endX - 6 - w;
+        const up = a.endY - 6;
+        const down = a.endY + 6 + h * 0.8;
+        const line = h * 1.25;
+        const name = a.label.split(' ')[0];
+        let best = null;
+        const spots = [0, 1, 2, 3].flatMap(n => [
+          [right, up - n * line], [right, down + n * line], [left, up - n * line], [left, down + n * line]
+        ]);
+        const last = labelSpots[name] ?? 0;
+        for (const spot of [last, ...spots.keys()]) {
+          const [x, y] = spots[spot];
+          const box = { l: x - 2, r: x + w + 2, t: y - h * 0.85, b: y + h * 0.25 };
+          let cost = spot === last ? 0 : 5;
+          const hits = o => box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t;
+          cost += 100 * boxes.filter(hits).length + 20 * clearAreas.filter(hits).length;
+          if (box.l < 0 || box.r > canvas.width || box.t < 0 || box.b > canvas.height) cost += 50;
+          for (const [px, py] of points) if (px > box.l && px < box.r && py > box.t && py < box.b) cost += 1;
+          if (!best || cost < best.cost) best = { x, y, box, cost, spot };
+          if (best.cost <= 5) break;
+        }
+        labelSpots[name] = best.spot;
+        boxes.push(best.box);
+        ctx.fillStyle = a.color;
+        ctx.fillText(a.label, best.x, best.y);
+      }
+      ctx.restore();
+      arrowLabels = [];
     }
 
     function drawMeteor(x, y, vx, vy) {
@@ -2110,7 +2241,7 @@
       }
       ctx.font = 'bold 24px sans-serif';
       ctx.fillStyle = '#f97316';
-      ctx.fillText('命中！', Math.max(12, target.x - 35), Math.max(28, target.y - 34));
+      ctx.fillText(tr('命中！', 'Hit!'), Math.max(12, target.x - 35), Math.max(28, target.y - 34));
       ctx.restore();
     }
 
@@ -2147,11 +2278,14 @@
         if (show_an.checked) drawArrow(p.x, p.y, anX, anY, `aₙ ${normalAcceleration.toFixed(2)}`, '#eab308', 7.0);
       }
 
+      keepClear(p.x - 13, p.y - 13, 26, 26);
+      drawArrowLabels();
       drawMeteor(p.x, p.y, projectile.vx, vyNow);
     }
 
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      clearAreas = [];
       drawSceneryBackground();
       drawGrid();
       drawPredictionPath();
@@ -2194,10 +2328,11 @@
         hit: false
       };
       path = [];
+      labelSpots = {};
       hitStars = [];
       heightText.textContent = '0.00 m';
       distanceText.textContent = '0.00 m';
-      statusText.textContent = '砲彈從原點 O(0,0) 發射，飛行中會即時顯示水平距離 x 與鉛直高度 y。';
+      statusText.textContent = tr('砲彈從原點 O(0,0) 發射，飛行中會即時顯示水平距離 x 與鉛直高度 y。', 'Projectile fired from the origin O(0,0). Its horizontal distance x and height y are shown live during the flight.');
       animationId = requestAnimationFrame(animate);
     }
 
@@ -2243,7 +2378,7 @@
         anText.textContent = g.toFixed(2) + ' m/s²';
 
         draw();
-        statusText.textContent = `已在最高點自動暫停：vy = 0，高度 ${projectile.y.toFixed(2)} m，水平距離 ${projectile.x.toFixed(2)} m。`;
+        statusText.textContent = tr(`已在最高點自動暫停：vy = 0，高度 ${projectile.y.toFixed(2)} m，水平距離 ${projectile.x.toFixed(2)} m。`, `Auto-paused at the highest point: vy = 0, height ${projectile.y.toFixed(2)} m, horizontal distance ${projectile.x.toFixed(2)} m.`);
         animationId = requestAnimationFrame(animate);
         return;
       }
@@ -2291,10 +2426,10 @@
         }
         createHitStars(target.x, target.y);
         draw();
-        const hitModeLabel = hitMode === 'radius' ? '遊戲模式命中' : '質點中心命中';
+        const hitModeLabel = hitMode === 'radius' ? tr('遊戲模式命中', 'Game-mode hit') : tr('質點中心命中', 'Center hit');
         statusText.textContent = inquiryMode
-          ? `🎉 ${hitModeLabel}成功！已紀錄角度 ${lastHitInfo.angle.toFixed(2)}°。請填寫本題紀錄與觀察敘述。`
-          : `🎉 恭喜！${hitModeLabel}目標！飛行時間：${t.toFixed(2)} s`;
+          ? tr(`🎉 ${hitModeLabel}成功！已紀錄角度 ${lastHitInfo.angle.toFixed(2)}°。請填寫本題紀錄與觀察敘述。`, `🎉 ${hitModeLabel}! Angle ${lastHitInfo.angle.toFixed(2)}° recorded. Fill in your record and observations for this task.`)
+          : tr(`🎉 恭喜！${hitModeLabel}目標！飛行時間：${t.toFixed(2)} s`, `🎉 Congratulations! ${hitModeLabel} on the target! Flight time: ${t.toFixed(2)} s`);
         return;
       }
 
@@ -2335,13 +2470,13 @@
           taskLandingRecords[currentTaskIndex].push(lastLandingInfo);
         }
         draw();
-        statusText.textContent = `落地（理論精準）：T=${landingTime.toFixed(2)} s，水平距離 x=${projectile.x.toFixed(2)} m`;
+        statusText.textContent = tr(`落地（理論精準）：T=${landingTime.toFixed(2)} s，水平距離 x=${projectile.x.toFixed(2)} m`, `Landed (exact theoretical values): T=${landingTime.toFixed(2)} s, horizontal distance x=${projectile.x.toFixed(2)} m`);
         return;
       }
 
       if (p.x > canvas.width + 50 || p.y > canvas.height + 50) {
         draw();
-        statusText.textContent = '砲彈已飛出畫面。請調整角度、速度或標靶位置後再試一次。';
+        statusText.textContent = tr('砲彈已飛出畫面。請調整角度、速度或標靶位置後再試一次。', 'The projectile left the screen. Adjust the angle, speed or target position and try again.');
         return;
       }
 
@@ -2355,7 +2490,7 @@
       projectile = null;
       path = [];
       hitStars = [];
-      statusText.textContent = '已重設。調整角度與速度後，按下「發射砲彈」。';
+      statusText.textContent = tr('已重設。調整角度與速度後，按下「發射砲彈」。', 'Reset. Set the angle and speed, then press “Fire”.');
       updateLabels();
     }
 
@@ -2366,25 +2501,39 @@
       return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
     }
 
-    canvas.addEventListener('mousedown', (e) => {
+    // 滑鼠、觸控筆與手指共用；手指的可抓取範圍較大（約 24 px）
+    let grabOffset = { x: 0, y: 0 };
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || !targetVisible) return;
       const m = getMousePos(e);
-      const dx = m.x - target.x;
-      const dy = m.y - target.y;
-      if (Math.sqrt(dx * dx + dy * dy) <= target.r + 10) draggingTarget = true;
+      const dx = target.x - m.x;
+      const dy = target.y - m.y;
+      const fingerRadius = e.pointerType === 'mouse' ? 0 : 24 * canvas.width / canvas.clientWidth;
+      if (Math.hypot(dx, dy) > Math.max(target.r + 10, fingerRadius)) return;
+      draggingTarget = true;
+      grabOffset = { x: dx, y: dy };
+      canvas.setPointerCapture(e.pointerId);
     });
 
-    canvas.addEventListener('mousemove', (e) => {
-      if (!draggingTarget) return;
+    // 抓住標靶時不捲動頁面，其他位置仍可捲動
+    canvas.addEventListener('touchstart', (e) => {
+      if (draggingTarget) e.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!draggingTarget || !e.isPrimary) return;
       const m = getMousePos(e);
-      target.x = Math.max(cannon.x + 80, Math.min(cannon.x + xMax * scaleX, m.x));
-      target.y = Math.max(groundY - yMax * scaleY, Math.min(groundY, m.y));
+      target.x = Math.max(cannon.x + 80, Math.min(cannon.x + xMax * scaleX, m.x + grabOffset.x));
+      target.y = Math.max(groundY - yMax * scaleY, Math.min(groundY, m.y + grabOffset.y));
       const tw = canvasToWorld(target.x, target.y);
       syncTargetInputs(tw.x, tw.y);
       draw();
     });
 
-    canvas.addEventListener('mouseup', () => draggingTarget = false);
-    canvas.addEventListener('mouseleave', () => draggingTarget = false);
+    ['pointerup', 'pointercancel'].forEach(type => canvas.addEventListener(type, (e) => {
+      if (e.isPrimary) draggingTarget = false;
+    }));
 
     angleInput.addEventListener('input', updateLabels);
     speedInput.addEventListener('input', updateLabels);
@@ -2417,12 +2566,12 @@
       if (!projectile) return;
       paused = !paused;
       lastFrameTime = null;
-      statusText.textContent = paused ? '已暫停：可觀察速度與加速度向量。' : '繼續飛行中……';
+      statusText.textContent = paused ? tr('已暫停：可觀察速度與加速度向量。', 'Paused: observe the velocity and acceleration vectors.') : tr('繼續飛行中……', 'Flight resumed…');
     });
     apexPauseBtn.addEventListener('click', () => {
       apexPauseEnabled = !apexPauseEnabled;
-      apexPauseBtn.textContent = apexPauseEnabled ? '最高點自動暫停：開' : '最高點自動暫停：關';
-      statusText.textContent = apexPauseEnabled ? '已開啟最高點自動暫停。' : '已關閉最高點自動暫停。';
+      apexPauseBtn.textContent = apexPauseEnabled ? tr('最高點自動暫停：開', 'Auto-pause at peak: On') : tr('最高點自動暫停：關', 'Auto-pause at peak: Off');
+      statusText.textContent = apexPauseEnabled ? tr('已開啟最高點自動暫停。', 'Auto-pause at the highest point is on.') : tr('已關閉最高點自動暫停。', 'Auto-pause at the highest point is off.');
     });
     resetBtn.addEventListener('click', reset);
 
@@ -2430,8 +2579,8 @@
       input.addEventListener('change', () => {
         hitMode = input.value;
         statusText.textContent = hitMode === 'radius'
-          ? '已切換為遊戲模式：砲彈外緣碰到標靶即算命中。'
-          : '已切換為精準模式：砲彈質點中心進入標靶才算命中。';
+          ? tr('已切換為遊戲模式：砲彈外緣碰到標靶即算命中。', 'Switched to game mode: a hit counts when the projectile’s edge touches the target.')
+          : tr('已切換為精準模式：砲彈質點中心進入標靶才算命中。', 'Switched to precision mode: a hit counts only when the projectile’s center enters the target.');
       });
     });
     setTargetByCoordBtn.addEventListener('click', setTargetFromInputs);
@@ -2443,6 +2592,9 @@
     closeInquiryPanelBtn.addEventListener('click', closeInquiryPanel);
     drawerBackdrop.addEventListener('click', closeInquiryPanel);
     drawerTab.addEventListener('click', openInquiryPanel);
+    // 畫布顯示大小改變時（例如轉動手機），依新的大小重畫文字
+    new ResizeObserver(() => draw()).observe(canvas);
+
     freeModeBtn.addEventListener('click', () => {
       inquiryMode = false;
       targetVisible = true;
@@ -2451,8 +2603,8 @@
       drawerTab.style.display = 'none';
       inquirySection.style.display = 'none';
       updateInquiryModeButtons();
-      statusText.textContent = '已回到自由探索模式。可自由拖曳標靶、輸入座標與調整參數。';
       reset();
+      statusText.textContent = tr('已回到自由探索模式。可自由拖曳標靶、輸入座標與調整參數。', 'Back in free exploration. Drag the target, enter coordinates and adjust the settings freely.');
       updateInquiryModeButtons();
     });
     loadTaskBtn.addEventListener('click', () => loadInquiryTask(currentTaskIndex));

@@ -1,6 +1,13 @@
 (() => {
-  let slideIndex = 1;
+  let slideIndex = 0;
   let slideTimeout;
+  // 使用者的系統設定為「減少動態效果」時，一開始不自動播放
+  let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const ICONS = {
+    pause: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg>'
+  };
 
   function resolveImagePath(item) {
     const src = typeof item === 'string' ? item : item?.src;
@@ -50,26 +57,50 @@
       slide.className = `slide${idx === 0 ? ' active' : ''}`;
       
       const img = document.createElement('img');
-      img.src = src;
-      img.alt = `Slideshow photo ${idx + 1}`;
+      img.dataset.src = src;
+      img.alt = isEn ? `Slideshow photo ${idx + 1}` : `輪播照片 ${idx + 1}`;
       
       slide.appendChild(img);
       container.appendChild(slide);
     });
 
+    // Fetch the first photo alone, then the second one ready for the first change
+    const firstImg = container.querySelector('.slide img');
+    const loadSecond = () => loadSlide(1);
+    firstImg.addEventListener('load', loadSecond, { once: true });
+    firstImg.addEventListener('error', loadSecond, { once: true });
+    loadSlide(0);
+
     if (images.length > 1) {
       const prevBtn = document.createElement('button');
       prevBtn.className = 'slideshow-prev';
       prevBtn.innerHTML = '&#10094;';
-      prevBtn.setAttribute('aria-label', 'Previous Slide');
-      prevBtn.onclick = () => moveSlide(-1);
+      prevBtn.setAttribute('aria-label', isEn ? 'Previous Slide' : '上一張');
+      prevBtn.onclick = () => showSlide(slideIndex - 1);
       
       const nextBtn = document.createElement('button');
       nextBtn.className = 'slideshow-next';
       nextBtn.innerHTML = '&#10095;';
-      nextBtn.setAttribute('aria-label', 'Next Slide');
-      nextBtn.onclick = () => moveSlide(1);
+      nextBtn.setAttribute('aria-label', isEn ? 'Next Slide' : '下一張');
+      nextBtn.onclick = () => showSlide(slideIndex + 1);
 
+      const pauseBtn = document.createElement('button');
+      pauseBtn.type = 'button';
+      pauseBtn.className = 'slideshow-pause';
+      const updatePauseBtn = () => {
+        const label = paused ? (isEn ? 'Play slideshow' : '播放輪播') : (isEn ? 'Pause slideshow' : '暫停輪播');
+        pauseBtn.innerHTML = paused ? ICONS.play : ICONS.pause;
+        pauseBtn.setAttribute('aria-label', label);
+        pauseBtn.title = label;
+      };
+      pauseBtn.onclick = () => {
+        paused = !paused;
+        updatePauseBtn();
+        scheduleNext();
+      };
+      updatePauseBtn();
+
+      container.appendChild(pauseBtn);
       container.appendChild(prevBtn);
       container.appendChild(nextBtn);
 
@@ -77,80 +108,44 @@
       dotsContainer.className = 'slideshow-dots';
       
       images.forEach((_, idx) => {
-        const dot = document.createElement('span');
+        const dot = document.createElement('button');
+        dot.type = 'button';
         dot.className = `dot${idx === 0 ? ' active' : ''}`;
-        dot.setAttribute('aria-label', `Slide ${idx + 1}`);
-        dot.onclick = () => currentSlide(idx);
+        dot.setAttribute('aria-label', isEn ? `Slide ${idx + 1}` : `第 ${idx + 1} 張`);
+        dot.onclick = () => showSlide(idx);
         dotsContainer.appendChild(dot);
       });
 
       container.appendChild(dotsContainer);
 
-      slideTimeout = setTimeout(showSlides, 5000);
+      scheduleNext();
     }
   }
 
-  function showSlides() {
-    const slides = document.querySelectorAll('.slide');
-    const dots = document.querySelectorAll('.dot');
-    if (slides.length === 0) return;
-    
-    slides.forEach(slide => slide.classList.remove('active'));
-    dots.forEach(dot => dot.classList.remove('active'));
-
-    slideIndex++;
-    if (slideIndex > slides.length) { slideIndex = 1; }
-
-    slides[slideIndex - 1].classList.add('active');
-    if (dots[slideIndex - 1]) {
-      dots[slideIndex - 1].classList.add('active');
-    }
-
-    slideTimeout = setTimeout(showSlides, 5000);
+  function loadSlide(n) {
+    const img = document.querySelectorAll('.slide img')[n];
+    if (img && !img.hasAttribute('src')) img.src = img.dataset.src;
   }
 
-  function moveSlide(n) {
+  function scheduleNext() {
     clearTimeout(slideTimeout);
-    const slides = document.querySelectorAll('.slide');
-    const dots = document.querySelectorAll('.dot');
-    if (slides.length === 0) return;
-    
-    slides[slideIndex - 1].classList.remove('active');
-    if (dots[slideIndex - 1]) {
-      dots[slideIndex - 1].classList.remove('active');
-    }
-
-    slideIndex += n;
-    if (slideIndex > slides.length) { slideIndex = 1; }
-    if (slideIndex < 1) { slideIndex = slides.length; }
-
-    slides[slideIndex - 1].classList.add('active');
-    if (dots[slideIndex - 1]) {
-      dots[slideIndex - 1].classList.add('active');
-    }
-
-    slideTimeout = setTimeout(showSlides, 5000);
+    if (paused) return;
+    slideTimeout = setTimeout(() => showSlide(slideIndex + 1), 5000);
   }
 
-  function currentSlide(n) {
-    clearTimeout(slideTimeout);
+  function showSlide(n) {
     const slides = document.querySelectorAll('.slide');
     const dots = document.querySelectorAll('.dot');
     if (slides.length === 0) return;
-    
-    slides[slideIndex - 1].classList.remove('active');
-    if (dots[slideIndex - 1]) {
-      dots[slideIndex - 1].classList.remove('active');
-    }
 
-    slideIndex = n + 1;
+    slideIndex = (n + slides.length) % slides.length;
+    loadSlide(slideIndex);
+    loadSlide((slideIndex + 1) % slides.length);
 
-    slides[slideIndex - 1].classList.add('active');
-    if (dots[slideIndex - 1]) {
-      dots[slideIndex - 1].classList.add('active');
-    }
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === slideIndex));
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === slideIndex));
 
-    slideTimeout = setTimeout(showSlides, 5000);
+    scheduleNext();
   }
 
   async function loadNews() {
@@ -177,10 +172,6 @@
       console.warn('Could not load index/news.json.', err);
     }
   }
-
-  // Bind functions to window so click events on generated buttons work correctly
-  window.moveSlide = moveSlide;
-  window.currentSlide = currentSlide;
 
   function initPage() {
     initSlideshow();

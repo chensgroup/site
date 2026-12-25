@@ -7,20 +7,22 @@
     if (file.startsWith('http://') || file.startsWith('https://') || file.startsWith('/') || file.startsWith('simulations/')) {
       return file;
     }
-    return `simulations/${file}`;
+    // 帶上目前頁面語言，支援 ?lang= 的模擬會以相同語言開啟
+    return `simulations/${file}${file.includes('?') ? '&' : '?'}lang=${isEn ? 'en' : 'zh'}`;
+  }
+
+  function guessThumbnail(file) {
+    if (file.includes('SHM')) return 'shm.avif';
+    if (file.includes('右手定則')) return 'right_hand.avif';
+    if (file.includes('布魯斯特角')) return 'brewster.avif';
+    if (file.includes('擺')) return 'coupled_pendulum.avif';
+    if (file.includes('斜拋')) return 'projectile.avif';
+    return '';
   }
 
   function resolveThumbnail(item) {
-    const thumb = item.thumbnail || '';
-    if (!thumb) {
-      const file = item.file || '';
-      if (file.includes('SHM')) return 'shm.avif';
-      if (file.includes('右手定則')) return 'right_hand.avif';
-      if (file.includes('布魯斯特角')) return 'brewster.avif';
-      if (file.includes('擺')) return 'coupled_pendulum.avif';
-      if (file.includes('斜拋')) return 'projectile.avif';
-      return '';
-    }
+    const thumb = item.thumbnail || guessThumbnail(item.file || '');
+    if (!thumb) return '';
     if (thumb.startsWith('http://') || thumb.startsWith('https://') || thumb.startsWith('/') || thumb.startsWith('simulations/')) {
       return thumb;
     }

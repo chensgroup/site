@@ -15,6 +15,17 @@
 
   let _scrollY = 0;
   let isFullscreen = false;
+  let opener = null; // element that had focus before the dialog opened
+
+  modal.setAttribute('aria-labelledby', 'm-name');
+  panel.tabIndex = -1;
+
+  // Take the page behind the dialog out of the tab order while it is open
+  function setBackgroundInert(inert) {
+    for (const el of document.body.children) {
+      if (el !== modal && el.tagName !== 'SCRIPT') el.inert = inert;
+    }
+  }
 
   function lockBodyScroll() {
     _scrollY = window.scrollY || document.documentElement.scrollTop || 0;
@@ -52,12 +63,24 @@
     isFullscreen = false;
     modal.style.display = 'none';
     modal.setAttribute('aria-hidden', 'true');
+    // Unload the content so an embedded simulation does not stay in memory
+    if (infoEl) infoEl.innerHTML = '';
+    setBackgroundInert(false);
     unlockBodyScroll();
     document.removeEventListener('keydown', escToClose);
+    if (opener) {
+      opener.focus({ preventScroll: true });
+      // A dropdown item may be hidden by now: use the card that holds it
+      if (document.activeElement !== opener) opener.closest('[tabindex="0"]')?.focus({ preventScroll: true });
+    }
+    opener = null;
   }
 
   function escToClose(e) {
-    if (e.key === 'Escape') closeModal();
+    if (e.key !== 'Escape') return;
+    // With a dropdown list open, Escape closes only the list
+    if (CSS.supports('selector(:open)') && modal.querySelector('select:open')) return;
+    closeModal();
   }
 
   modal.addEventListener('click', e => {
@@ -117,7 +140,7 @@
         infoEl.innerHTML = `
           <div style="margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
             <button class="modal__fullscreen-btn" type="button">${maximizeLabel}</button>
-            <a href="${encodeURI(iframeUrl)}" target="_blank" rel="noopener" style="display: inline-block; padding: 6px 14px; background: #007bff; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 500;">
+            <a href="${encodeURI(iframeUrl)}" target="_blank" rel="noopener" style="display: inline-block; padding: 6px 14px; background: #006FE6; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; font-weight: 500;">
               ↗ ${openNewTabLabel}
             </a>
           </div>
@@ -131,16 +154,16 @@
         if (infoEl) infoEl.innerHTML = infoHtml;
       }
 
-      if (window.matchMedia('(max-width: 720px)').matches) {
-        if (topbar) topbar.style.display = 'flex';
-      } else {
-        if (topbar) topbar.style.display = 'none';
-      }
+      // Clear the inline display:none so the breakpoint in style.css decides
+      if (topbar) topbar.style.display = '';
 
+      if (modal.style.display !== 'block') opener = document.activeElement;
       modal.style.display = 'block';
       modal.setAttribute('aria-hidden', 'false');
       lockBodyScroll();
 
+      setBackgroundInert(true);
+      panel.focus({ preventScroll: true });
       if (bodyEl) bodyEl.scrollTop = 0;
       document.addEventListener('keydown', escToClose);
     },
